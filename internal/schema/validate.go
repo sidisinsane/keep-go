@@ -55,16 +55,6 @@ func initCompiledSchemas() {
 	})
 }
 
-// Validate validates a document frontmatter map against the core document
-// schema and, if the document's kind matches an extension, against that
-// extension schema as well. Returns all violation messages from both passes.
-func Validate(fm map[string]any, kind string, extensions map[string]Extension) []string {
-	initCompiledSchemas()
-	violations := validateAgainst(fm, compiledSchemas["document"])
-	violations = append(violations, validateExtension(fm, kind, extensions)...)
-	return violations
-}
-
 // ValidateDocument validates a document frontmatter map against the core
 // document schema and returns all violation messages.
 func ValidateDocument(fm map[string]any) []string {
@@ -79,56 +69,37 @@ func ValidateConfig(fm map[string]any) []string {
 	return validateAgainst(fm, compiledSchemas["config"])
 }
 
-// ValidateExtension validates a document frontmatter map against the
-// extension schema for the given kind (if any). Returns all violation messages.
-func ValidateExtension(fm map[string]any, kind string, extensions map[string]Extension) []string {
-	return validateExtension(fm, kind, extensions)
+// ValidateFields checks the values of each listed extension's fields against
+// the field's declared type and enum. It does not report missing required
+// fields; the caller applies the status rule to those.
+func ValidateFields(fm map[string]any, listed []Extension) []string {
+	var out []string
+	for i, ext := range listed {
+		s, err := compileFieldSchema(i, ext)
+		if err != nil {
+			out = append(out, err.Error())
+			continue
+		}
+		out = append(out, validateAgainst(fm, s)...)
+	}
+	return out
 }
 
-func validateExtension(fm map[string]any, kind string, extensions map[string]Extension) []string {
-	initCompiledSchemas()
-
-	matched := false
-	var matchedName string
-	for name, ext := range extensions {
-		if ext.AppliesWhen["kind"] == kind {
-			matched = true
-			matchedName = name
-			break
-		}
+func compileFieldSchema(index int, ext Extension) (*jsonschema.Schema, error) {
+	s, err := jsonschema.UnmarshalJSON(bytes.NewReader(fieldSchemaBytes(ext)))
+	if err != nil {
+		return nil, fmt.Errorf("field schema unmarshal: %w", err)
 	}
-	if !matched {
-		return nil
-	}
-
-	data := extensionSchemaBytes(matchedName, extensions[matchedName])
 	compiler := jsonschema.NewCompiler()
-	uri := "resource://extension-" + matchedName + ".json"
-	s, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
-	if err != nil {
-		return []string{fmt.Sprintf("extension schema unmarshal: %v", err)}
-	}
+	uri := fmt.Sprintf("resource://extension-fields-%d.json", index)
 	if err := compiler.AddResource(uri, s); err != nil {
-		return []string{fmt.Sprintf("extension schema add: %v", err)}
+		return nil, fmt.Errorf("field schema add: %w", err)
 	}
-	schema, err := compiler.Compile(uri)
+	compiled, err := compiler.Compile(uri)
 	if err != nil {
-		return []string{fmt.Sprintf("extension schema compile: %v", err)}
+		return nil, fmt.Errorf("field schema compile: %w", err)
 	}
-
-	return validateAgainst(fm, schema)
-}
-
-// ExtensionSchemaFor returns the JSON Schema bytes for a given kind — either
-// the embedded static schema for built-ins, or the runtime-generated JSON
-// bytes for user-defined extensions. Returns nil if no extension applies.
-func ExtensionSchemaFor(kind string, extensions map[string]Extension) []byte {
-	for name, ext := range extensions {
-		if ext.AppliesWhen["kind"] == kind {
-			return extensionSchemaBytes(name, ext)
-		}
-	}
-	return nil
+	return compiled, nil
 }
 
 func validateAgainst(fm map[string]any, schema *jsonschema.Schema) []string {
@@ -163,11 +134,12 @@ func collectMessages(err *jsonschema.ValidationError) []string {
 	return msgs
 }
 
-func extensionSchemaBytes(name string, ext Extension) []byte {
+// fieldSchemaBytes returns a JSON Schema that checks only the types and enums
+// of an extension's fields. Required fields are deliberately left out.
+func fieldSchemaBytes(ext Extension) []byte {
 	schema := map[string]any{
 		"$schema":    "https://json-schema.org/draft/2020-12/schema",
 		"type":       "object",
-		"required":   ext.AdditionalRequired,
 		"properties": map[string]any{},
 	}
 	props := schema["properties"].(map[string]any)

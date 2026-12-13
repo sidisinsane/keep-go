@@ -21,7 +21,7 @@ are at the end of this file.
   - Why: extensions shouldn't bloat `keep.yml`, and built-ins shouldn't be hard-coded.
   - Acceptance: `keep.yml` accepts relative paths and `keep:<name>` references; remote URLs are rejected; `genealogy` and `experiment` ship as files; no built-in name is hard-coded in `validate.go`; the duplicate in `keep.defaults.json` is removed; a malformed extension file returns an error and never panics.
   - Test: one case per reference kind, one rejected URL, one override by copy.
-- [ ] **F9** `extensions` field in frontmatter
+- [x] **F9** `extensions` field in frontmatter
   - Why: the document says which extensions it conforms to, and the names come from `keep.yml`.
   - Acceptance: a listed extension without a valid schema is an error; an unknown name in `extensions` is an error; a duplicate name is a warning; a field of an undeclared extension is a warning; two declared extensions defining one field differently is an error; a missing required field is a warning in `draft` and an error from `review`.
   - Test: one case per rule.
