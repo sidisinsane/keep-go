@@ -29,3 +29,13 @@ func TestByNameUnknownNotFound(t *testing.T) {
 		t.Error("ByName(banana): found a schema, want none")
 	}
 }
+
+func TestConfigSchemaVersionDefault(t *testing.T) {
+	v, err := ConfigSchemaVersion()
+	if err != nil {
+		t.Fatalf("ConfigSchemaVersion: %v", err)
+	}
+	if v != "0.1.0" {
+		t.Errorf("ConfigSchemaVersion = %q, want 0.1.0", v)
+	}
+}
