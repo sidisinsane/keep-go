@@ -34,7 +34,7 @@ func Load(cfg *config.Config) ([]document.ParseResult, error) {
 // documents it keeps. It also counts the documents it ignored.
 func Scan(cfg *config.Config) (ScanResult, error) {
 	var out ScanResult
-	matcher, warnings, err := readKeepignore(cfg.WorkspaceRoot)
+	matcher, warnings, err := ReadKeepignore(cfg.WorkspaceRoot)
 	if err != nil {
 		return out, err
 	}
@@ -93,9 +93,9 @@ func Scan(cfg *config.Config) (ScanResult, error) {
 	return out, nil
 }
 
-// readKeepignore reads the .keepignore file at the workspace root. A missing
+// ReadKeepignore reads the .keepignore file at the workspace root. A missing
 // file means no rules.
-func readKeepignore(root string) (*ignore.Matcher, []string, error) {
+func ReadKeepignore(root string) (*ignore.Matcher, []string, error) {
 	data, err := os.ReadFile(filepath.Join(root, ".keepignore"))
 	if errors.Is(err, fs.ErrNotExist) {
 		m, _ := ignore.Parse("")

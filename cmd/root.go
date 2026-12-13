@@ -13,7 +13,7 @@ import (
 func Run(args []string) {
 	fs := flag.NewFlagSet("keep", flag.ExitOnError)
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n  schema  Print an embedded schema (config, document, person, experiment)\n\nOptions:\n")
+		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n  ignore  Check whether a path is scanned (ignore check <path>)\n  schema  Print an embedded schema (config, document, person, experiment)\n\nOptions:\n")
 		fs.PrintDefaults()
 	}
 	verbose := fs.Bool("v", false, "Enable debug logging.")
@@ -63,6 +63,11 @@ func Run(args []string) {
 		}
 	case "state":
 		if err := runState(ws); err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			os.Exit(1)
+		}
+	case "ignore":
+		if err := runIgnore(ws, remaining[1:]); err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
 			os.Exit(1)
 		}
