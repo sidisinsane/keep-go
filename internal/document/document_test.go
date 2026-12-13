@@ -214,7 +214,7 @@ func TestParseExtensionViolation(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load config: %v", err)
 	}
-	content := "---\nslug: test-person\ntitle: Test\nkind: person\nstatus: draft\ndate_created: 2026-01-01\ntags: []\n---\n\nbody\n"
+	content := "---\nslug: test-person\ntitle: Test\nkind: person\nstatus: review\ndate_created: 2026-01-01\ntags: []\nextensions: [genealogy]\n---\n\nbody\n"
 	path := filepath.Join(dir, "test.md")
 	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
 		t.Fatal(err)
