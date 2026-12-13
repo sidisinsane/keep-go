@@ -54,7 +54,7 @@ are at the end of this file.
 - [x] **F7** workspace discovery
   - Why: commands should work from a subfolder.
   - Acceptance: a command run from a subfolder finds the nearest `keep.yml` above it.
-- [ ] **F12** `keep init` scaffolds a new workspace
+- [x] **F12** `keep init` scaffolds a new workspace
   - Why: a new project should start with a valid `keep.yml` and the default `.keepignore`. The workspace config is minimal, because the built-in defaults stay in the binary and are never copied.
   - Acceptance: writes `keep.yml` containing only `schema_version`, with the value read from the embedded config schema (F10), not hard-coded. Writes `.keepignore` containing exactly these lines: a comment `# Tooling, not wiki content`, then `.agents/` and `**/SKILL.md`. It refuses to overwrite an existing file and names that file in the error. It creates no vocabulary and no documents.
   - Test: an empty directory gets both files; a directory with an existing `keep.yml` aborts and writes nothing.
