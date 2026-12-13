@@ -27,7 +27,10 @@ func makeDocResult(slug, status string, relations []document.Relation) document.
 }
 
 func TestLoadMissing(t *testing.T) {
-	s := Load("/nonexistent/state.json")
+	s, err := Load("/nonexistent/state.json")
+	if err != nil {
+		t.Fatalf("missing state file is a first run, not an error: %v", err)
+	}
 	if s.SchemaVersion != SchemaVersion {
 		t.Errorf("schema_version = %d, want %d", s.SchemaVersion, SchemaVersion)
 	}
@@ -45,12 +48,8 @@ func TestLoadCorrupt(t *testing.T) {
 	if err := os.WriteFile(path, []byte("not json"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	s := Load(path)
-	if s.SchemaVersion != SchemaVersion {
-		t.Errorf("schema_version = %d, want %d", s.SchemaVersion, SchemaVersion)
-	}
-	if len(s.Documents) != 0 {
-		t.Errorf("documents = %d, want 0", len(s.Documents))
+	if _, err := Load(path); err == nil {
+		t.Fatal("corrupt state file: want error, got nil")
 	}
 }
 
