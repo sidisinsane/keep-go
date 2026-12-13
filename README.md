@@ -92,6 +92,10 @@ Keep reads that frontmatter and produces four derived artefacts:
 | `keep lint`  | `.keep/lint.json`  | Validation report — violations, warnings, auto-injections              |
 | `keep index` | `index.md`         | Human and LLM-readable catalog of all documents                        |
 
+`keep schema <name>` prints one of the schemas embedded in the binary to
+standard output: `config`, `document`, `person` or `experiment`. It needs no
+workspace, so tools can copy the schema from the installed app.
+
 These artefacts are rebuilt deterministically on each run. You never edit them
 directly. The documents themselves are the source of truth.
 
