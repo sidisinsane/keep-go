@@ -380,3 +380,52 @@ func TestExtensionAppliesWhenIsLoadError(t *testing.T) {
 		t.Fatalf("Load with applies_when: err = %v, want an error naming applies_when", err)
 	}
 }
+
+const kindVocabularyFile = "field: kind\nsections:\n  literary:\n    terms:\n      - term: letter\n        description: A written message.\n      - term: note\n        description: A short record.\n"
+
+func TestVocabularyBindingLoads(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":                "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ./vocabularies/kind.yml\n",
+		"vocabularies/kind.yml": kindVocabularyFile,
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	v, ok := cfg.Vocabularies["kind"]
+	if !ok {
+		t.Fatal("kind vocabulary not bound")
+	}
+	if !contains(v.Terms, "letter") || !contains(v.Terms, "note") || len(v.Terms) != 2 {
+		t.Errorf("terms = %v, want [letter note]", v.Terms)
+	}
+}
+
+func TestVocabularyFileIsValidated(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ./vocabularies/kind.yml\n",
+		"vocabularies/kind.yml": "field: kind\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with a vocabulary that has no sections: want error, got nil")
+	}
+}
+
+func TestVocabularyFieldMustMatchKey(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ./vocabularies/kind.yml\n",
+		"vocabularies/kind.yml": "field: tags\nsections:\n  a:\n    terms:\n      - term: letter\n        description: A written message.\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with field tags bound as kind: want error, got nil")
+	}
+}
+
+func TestVocabularyPathOutsideWorkspaceRejected(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ../kind.yml\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with a vocabulary outside the workspace: want error, got nil")
+	}
+}
