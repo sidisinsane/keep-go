@@ -370,3 +370,30 @@ func TestWriteReciprocalAppendsToExisting(t *testing.T) {
 		t.Fatalf("relations = %d, want 2", len(result.Document.Relations))
 	}
 }
+
+func TestParseRecordsListedExtensions(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "x.md")
+	content := "---\nslug: x\ntitle: X\nkind: note\nstatus: draft\ndate_created: 2026-01-01\ntags: []\nextensions: [ext]\n---\n\nbody\n"
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	res, err := Parse(path, nil)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	if len(res.Document.Extensions) != 1 || res.Document.Extensions[0] != "ext" {
+		t.Errorf("Extensions = %v, want [ext]", res.Document.Extensions)
+	}
+}
+
+func TestKeptFieldsOnlyForListedExtensions(t *testing.T) {
+	cfg := &config.Config{Extensions: map[string]config.Extension{
+		"ext":      {Fields: map[string]config.ExtensionField{"code": {Keep: true}, "other": {}}},
+		"unlisted": {Fields: map[string]config.ExtensionField{"hidden": {Keep: true}}},
+	}}
+	d := &Document{Extensions: []string{"ext"}}
+	got := KeptFields(d, cfg)
+	if len(got) != 1 || got[0] != "code" {
+		t.Errorf("KeptFields = %v, want [code]", got)
+	}
+}

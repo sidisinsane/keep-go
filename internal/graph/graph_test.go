@@ -70,7 +70,7 @@ func makeResults(t *testing.T) []document.ParseResult {
 
 func TestBuildOnlyValidDocuments(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	for _, n := range g.Nodes {
 		if n.Slug == "unfinished-idea" {
 			t.Fatal("schema-invalid document should not be in graph")
@@ -80,7 +80,7 @@ func TestBuildOnlyValidDocuments(t *testing.T) {
 
 func TestBuildNodeCount(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	if len(g.Nodes) != 3 {
 		t.Errorf("nodes = %d, want 3", len(g.Nodes))
 	}
@@ -88,7 +88,7 @@ func TestBuildNodeCount(t *testing.T) {
 
 func TestBuildEdgeFields(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	if len(g.Edges) == 0 {
 		t.Fatal("no edges built")
 	}
@@ -100,7 +100,7 @@ func TestBuildEdgeFields(t *testing.T) {
 
 func TestBuildIncludesAutoInjectedEdges(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	found := false
 	for _, e := range g.Edges {
 		if e.AutoInjected {
@@ -115,7 +115,7 @@ func TestBuildIncludesAutoInjectedEdges(t *testing.T) {
 
 func TestWriteValidJSON(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "graph.json")
 	if err := Write(g, path); err != nil {
@@ -142,7 +142,7 @@ func TestWriteValidJSON(t *testing.T) {
 
 func TestWriteCreatesDir(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "nested", "graph.json")
 	if err := Write(g, path); err != nil {
@@ -155,7 +155,7 @@ func TestWriteCreatesDir(t *testing.T) {
 
 func TestWriteOverwrites(t *testing.T) {
 	results := makeResults(t)
-	g := Build(results)
+	g := Build(results, nil)
 	dir := t.TempDir()
 	path := filepath.Join(dir, "graph.json")
 	if err := os.WriteFile(path, []byte("old content"), 0o644); err != nil {
@@ -177,8 +177,22 @@ func TestBuildNodeCarriesPath(t *testing.T) {
 	results := []document.ParseResult{{Document: &document.Document{
 		Slug: "ragu", Path: "recipes/ragu.md", Title: "Ragù", Kind: "recipe", Status: "published",
 	}}}
-	g := Build(results)
+	g := Build(results, nil)
 	if len(g.Nodes) != 1 || g.Nodes[0].Path != "recipes/ragu.md" {
 		t.Fatalf("nodes = %+v, want one node with Path recipes/ragu.md", g.Nodes)
+	}
+}
+
+func TestBuildNodeFields(t *testing.T) {
+	cfg := &config.Config{Extensions: map[string]config.Extension{
+		"ext": {Fields: map[string]config.ExtensionField{"code": {Keep: true}}},
+	}}
+	results := []document.ParseResult{{Document: &document.Document{
+		Slug: "x", Title: "X", Kind: "note", Status: "draft",
+		Extensions: []string{"ext"}, Extra: map[string]any{"code": "X1"},
+	}}}
+	g := Build(results, cfg)
+	if len(g.Nodes) != 1 || g.Nodes[0].Fields["code"] != "X1" {
+		t.Fatalf("nodes = %+v, want one node with fields.code X1", g.Nodes)
 	}
 }
