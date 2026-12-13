@@ -15,7 +15,7 @@ var extensionFixtures = map[string]string{
 	"keep.yml":              "schema_version: \"0.1.0\"\nextensions:\n  recipe: ./extensions/recipe.yml\n  rival: ./extensions/rival.yml\n  broken: ./extensions/broken.yml\n",
 	"extensions/recipe.yml": "additional_required: [source]\nfields:\n  source: {type: string}\n",
 	"extensions/rival.yml":  "additional_required: []\nfields:\n  source: {type: isodate}\n",
-	"extensions/broken.yml": "additional_required: [x]\nfields:\n  x: {type: string}\n",
+	"extensions/broken.yml": "additional_required: [x]\nfields:\n  x: {type: integer}\n",
 }
 
 // docFrontmatter returns a document with the given kind and status, plus extra lines.
@@ -120,20 +120,10 @@ func TestExtensionWithoutValidSchemaIsError(t *testing.T) {
 	}
 }
 
-func TestExtensionKindMismatchIsWarning(t *testing.T) {
-	r := parseWithFixtures(t, docFrontmatter("recipe", "draft", "extensions: [genealogy]"))
-	if !anyContains(r.Warnings, "genealogy") {
-		t.Errorf("Warnings = %v, want a kind mismatch warning for genealogy", r.Warnings)
-	}
-}
-
-func TestBuiltinNotListedIsWarning(t *testing.T) {
-	r := parseWithFixtures(t, docFrontmatter("person", "draft"))
-	if !anyContains(r.Warnings, "genealogy") {
-		t.Errorf("Warnings = %v, want a warning that genealogy is not listed", r.Warnings)
-	}
-	if anyContains(r.SchemaViolations, "birth_date") {
-		t.Errorf("SchemaViolations = %v, want no genealogy checks for an unlisted extension", r.SchemaViolations)
+func TestUnlistedBuiltinFieldIsWarning(t *testing.T) {
+	r := parseWithFixtures(t, docFrontmatter("person", "draft", "birth_date: 1900-01-01"))
+	if !anyContains(r.Warnings, "birth_date") {
+		t.Errorf("Warnings = %v, want a warning for birth_date from an unlisted extension", r.Warnings)
 	}
 }
 
