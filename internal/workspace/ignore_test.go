@@ -12,7 +12,9 @@ import (
 func writeWorkspaceFiles(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
-	files["keep.yml"] = "schema_version: \"0.1.0\"\n"
+	if _, ok := files["keep.yml"]; !ok {
+		files["keep.yml"] = "schema_version: \"0.1.0\"\n"
+	}
 	for name, content := range files {
 		p := filepath.Join(dir, name)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
