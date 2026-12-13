@@ -29,7 +29,7 @@
 - Don't add a dependency without asking. Changing `go.mod` is a decision.
 - Don't reintroduce anything listed under "Closed or superseded" in `TODO.md`.
 - Items under "Outside this repo" in `TODO.md` belong to another project. Leave them alone.
-- The schema version is `0.2.0` for M1 to M3. Don't change it at any other point.
+- The schema version is the repo release tag. `keep.yml`'s `schema_version` names the release a workspace was written for. Schema files carry no version of their own. See the schema version decision in `TODO.md`.
 
 ## Reporting
 
