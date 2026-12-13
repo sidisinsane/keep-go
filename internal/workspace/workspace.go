@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/sidisinsane/keep-go/internal/config"
 	"github.com/sidisinsane/keep-go/internal/document"
@@ -72,6 +73,9 @@ func Scan(cfg *config.Config) (ScanResult, error) {
 		if path == cfg.IndexPath {
 			return nil
 		}
+		if hasBanner(path, cfg.GeneratedBanner) {
+			return nil
+		}
 		files = append(files, path)
 		return nil
 	})
@@ -118,4 +122,18 @@ func countMarkdown(dir string) int {
 		return nil
 	})
 	return n
+}
+
+// hasBanner reports whether the first line of the file starts with the
+// generated banner. An empty banner matches nothing.
+func hasBanner(path, banner string) bool {
+	if banner == "" {
+		return false
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return false
+	}
+	first, _, _ := strings.Cut(string(data), "\n")
+	return strings.HasPrefix(first, banner)
 }
