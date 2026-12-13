@@ -13,6 +13,12 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
+    "generated_banner": {
+      "title": "Generated Banner",
+      "description": "Text that marks a generated file. A Markdown file whose first line starts with this text is skipped silently. Must not be empty, since an empty banner would match every file.",
+      "type": "string",
+      "minLength": 1
+    },
     "staleness": {
       "title": "Staleness Thresholds",
       "description": "Controls how many days without a meaningful modification before a document is flagged as stale. Each entry corresponds to a document lifecycle status. Set days to null to disable staleness checking for that status.",

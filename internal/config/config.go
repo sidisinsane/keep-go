@@ -72,6 +72,7 @@ type Config struct {
 	GraphPath        string
 	StatePath        string
 	IndexPath        string
+	GeneratedBanner  string
 }
 
 // Load reads, validates and merges workspace configuration.
@@ -142,6 +143,7 @@ func Load(workspaceRoot string) (*Config, error) {
 func buildConfig(raw map[string]any) (*Config, error) {
 	cfg := &Config{
 		SchemaVersion:    intValue(raw, "schema_version"),
+		GeneratedBanner:  stringValue(raw, "generated_banner"),
 		Staleness:        map[string]StalenessThreshold{},
 		RelationSymmetry: map[string]RelationSymmetry{},
 		Extensions:       map[string]Extension{},
