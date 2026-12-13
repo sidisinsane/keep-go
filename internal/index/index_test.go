@@ -100,3 +100,26 @@ func TestRenderTrailingNewline(t *testing.T) {
 		t.Error("rendered output missing trailing newline")
 	}
 }
+
+func TestBuildCarriesPath(t *testing.T) {
+	results := []document.ParseResult{{Document: &document.Document{
+		Slug: "ragu", Path: "recipes/ragu.md", Title: "Ragù", Kind: "recipe", Status: "published",
+	}}}
+	rows := Build(results)
+	if len(rows) != 1 || rows[0].Path != "recipes/ragu.md" {
+		t.Fatalf("rows = %+v, want one row with Path recipes/ragu.md", rows)
+	}
+}
+
+func TestRenderShowsPathColumn(t *testing.T) {
+	rows := []IndexRow{
+		{Slug: "ragu", Path: "recipes/ragu.md", Title: "Ragù", Kind: "recipe", Status: "published", Summary: "Classic"},
+	}
+	rendered := Render(rows)
+	if !strings.Contains(rendered, "| slug | path | title | kind | status | summary |") {
+		t.Errorf("header has no path column:\n%s", rendered)
+	}
+	if !strings.Contains(rendered, "| ragu | recipes/ragu.md | Ragù | recipe | published | Classic |") {
+		t.Errorf("row has no path cell:\n%s", rendered)
+	}
+}

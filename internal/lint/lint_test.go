@@ -557,3 +557,12 @@ func TestExitCodeSchemaInvalid(t *testing.T) {
 		t.Error("report should not be clean when schema-invalid documents exist")
 	}
 }
+func TestReportCarriesPath(t *testing.T) {
+	results := []document.ParseResult{{Document: &document.Document{
+		Slug: "ragu", Path: "recipes/ragu.md", Status: "draft", Relations: nil,
+	}}}
+	report := Run(results, &state.State{Documents: map[string]state.DocumentState{}}, &config.Config{})
+	if got := report.Documents["ragu"].Path; got != "recipes/ragu.md" {
+		t.Errorf("report path = %q, want recipes/ragu.md", got)
+	}
+}
