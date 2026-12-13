@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"time"
 
+	"github.com/sidisinsane/keep-go/internal/config"
 	"github.com/sidisinsane/keep-go/internal/document"
 )
 
@@ -18,6 +19,9 @@ type Node struct {
 	Kind    string `json:"kind"`
 	Status  string `json:"status"`
 	Private bool   `json:"private"`
+	// Fields holds the x-keep fields the document has, by name. It is empty
+	// when none of the document's listed extensions flags a field it has.
+	Fields map[string]any `json:"fields"`
 }
 
 // Edge represents a relation between documents.
@@ -35,8 +39,9 @@ type Graph struct {
 	Edges       []Edge `json:"edges"`
 }
 
-// Build creates a graph from parsed documents.
-func Build(results []document.ParseResult) *Graph {
+// Build creates a graph from parsed documents. cfg supplies the x-keep fields;
+// a nil cfg adds none.
+func Build(results []document.ParseResult, cfg *config.Config) *Graph {
 	g := &Graph{
 		GeneratedAt: time.Now().UTC().Format(time.RFC3339Nano),
 	}
@@ -52,6 +57,7 @@ func Build(results []document.ParseResult) *Graph {
 			Kind:    d.Kind,
 			Status:  d.Status,
 			Private: d.Private,
+			Fields:  keptFields(d, cfg),
 		})
 		for _, rel := range d.Relations {
 			g.Edges = append(g.Edges, Edge{
@@ -63,6 +69,18 @@ func Build(results []document.ParseResult) *Graph {
 		}
 	}
 	return g
+}
+
+// keptFields returns the x-keep fields the document has. It never returns nil,
+// so the node's fields key is always an object.
+func keptFields(d *document.Document, cfg *config.Config) map[string]any {
+	fields := map[string]any{}
+	for _, name := range document.KeptFields(d, cfg) {
+		if v, ok := d.Extra[name]; ok && v != nil {
+			fields[name] = v
+		}
+	}
+	return fields
 }
 
 // Write serialises a graph to disk.

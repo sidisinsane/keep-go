@@ -148,3 +148,28 @@ func toSchemaExtension(ext config.Extension) schema.Extension {
 	}
 	return schema.Extension{Fields: fields}
 }
+
+// KeptFields returns the sorted names of the fields that the document's listed
+// extensions flag with x-keep. Extensions the document does not list, and names
+// that are not in cfg, contribute nothing. A nil cfg has no flagged fields.
+func KeptFields(d *Document, cfg *config.Config) []string {
+	if cfg == nil {
+		return nil
+	}
+	var names []string
+	seen := map[string]bool{}
+	for _, extName := range d.Extensions {
+		ext, ok := cfg.Extensions[extName]
+		if !ok {
+			continue
+		}
+		for field, def := range ext.Fields {
+			if def.Keep && !seen[field] {
+				seen[field] = true
+				names = append(names, field)
+			}
+		}
+	}
+	slices.Sort(names)
+	return names
+}

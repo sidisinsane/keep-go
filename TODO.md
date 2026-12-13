@@ -71,7 +71,7 @@ are at the end of this file.
 
 - [x] **F11** paths in outputs
   - Acceptance: `index.md`, `graph.json`, `state.json` and `lint.json` identify each document by its path as well as its slug.
-- [ ] **F8** opt-in extension fields in outputs
+- [x] **F8** opt-in extension fields in outputs
   - Why: each extension decides which of its fields are worth showing.
   - Acceptance: an `x-keep` flag on an extension field makes it an index column and a `graph.json` node attribute; unflagged fields appear only in validation.
 - [ ] **F4** banner text in the index

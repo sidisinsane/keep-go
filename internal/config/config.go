@@ -51,6 +51,7 @@ type RelationSymmetry struct {
 type ExtensionField struct {
 	Type string
 	Enum []string
+	Keep bool // x-keep: the field is shown in index.md and graph.json
 }
 
 // Extension describes an extension declaration.
@@ -202,7 +203,11 @@ func loadExtensions(workspaceRoot string, refs map[string]any) (map[string]Exten
 			return nil, fmt.Errorf("extension %q: parse %s: %w", name, ref, err)
 		}
 		normaliseYAML(raw)
-		out[name] = buildExtension(raw)
+		ext, err := buildExtension(raw)
+		if err != nil {
+			return nil, fmt.Errorf("extension %q: %w", name, err)
+		}
+		out[name] = ext
 	}
 	return out, nil
 }
@@ -255,7 +260,9 @@ func indexPath(root, ref string) (string, error) {
 	return p, nil
 }
 
-func buildExtension(raw map[string]any) Extension {
+// buildExtension reads an extension file. A field's x-keep flag must be a
+// boolean; any other value is an error.
+func buildExtension(raw map[string]any) (Extension, error) {
 	ext := Extension{
 		AppliesWhen:        map[string]string{},
 		AdditionalRequired: stringSliceValue(raw, "additional_required"),
@@ -268,15 +275,25 @@ func buildExtension(raw map[string]any) Extension {
 	}
 	if f, ok := raw["fields"].(map[string]any); ok {
 		for k, v := range f {
-			if fm, ok := v.(map[string]any); ok {
-				ext.Fields[k] = ExtensionField{
-					Type: stringValue(fm, "type"),
-					Enum: stringSliceValue(fm, "enum"),
-				}
+			fm, ok := v.(map[string]any)
+			if !ok {
+				continue
 			}
+			field := ExtensionField{
+				Type: stringValue(fm, "type"),
+				Enum: stringSliceValue(fm, "enum"),
+			}
+			if flag, present := fm["x-keep"]; present {
+				b, ok := flag.(bool)
+				if !ok {
+					return Extension{}, fmt.Errorf("field %q: x-keep must be true or false", k)
+				}
+				field.Keep = b
+			}
+			ext.Fields[k] = field
 		}
 	}
-	return ext
+	return ext, nil
 }
 
 func normaliseYAML(m map[string]any) {
