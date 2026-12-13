@@ -48,7 +48,9 @@ type LintReport struct {
 }
 
 // Clean returns true if there are no hard violations overall.
-func (r *LintReport) Clean() bool { return r.Summary.HardViolations == 0 && r.Summary.SchemaInvalid == 0 }
+func (r *LintReport) Clean() bool {
+	return r.Summary.HardViolations == 0 && r.Summary.SchemaInvalid == 0
+}
 
 // Run executes the full lint pass.
 func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *LintReport {
@@ -132,7 +134,7 @@ func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *Li
 		dr := DocumentReport{
 			Status:         r.Document.Status,
 			HardViolations: []string{},
-			Warnings:       []string{},
+			Warnings:       append([]string{}, r.Warnings...),
 			Injected:       []string{},
 		}
 

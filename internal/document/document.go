@@ -35,10 +35,12 @@ type Document struct {
 	SourcePath  string
 }
 
-// ParseResult carries both the document and any schema violations.
+// ParseResult carries the document, its schema violations (which fail lint),
+// and warnings (which do not).
 type ParseResult struct {
 	Document         *Document
 	SchemaViolations []string
+	Warnings         []string
 }
 
 // Parse reads and parses a single Markdown file.
@@ -82,25 +84,15 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	if k, ok := fm["kind"].(string); ok {
 		kind = k
 	}
-	if kind != "" && cfg != nil {
-		extensions := make(map[string]schema.Extension, len(cfg.Extensions))
-		for name, ext := range cfg.Extensions {
-			fields := make(map[string]schema.ExtensionField, len(ext.Fields))
-			for fn, f := range ext.Fields {
-				fields[fn] = schema.ExtensionField{Type: f.Type, Enum: f.Enum}
-			}
-			extensions[name] = schema.Extension{
-				AppliesWhen:        ext.AppliesWhen,
-				AdditionalRequired: ext.AdditionalRequired,
-				Fields:             fields,
-			}
-		}
-		extViolations := schema.ValidateExtension(fm, kind, extensions)
+	var warnings []string
+	if cfg != nil {
+		extViolations, extWarnings := checkExtensions(fm, kind, stringVal(fm, "status"), cfg)
 		violations = append(violations, extViolations...)
+		warnings = extWarnings
 	}
 
 	doc := buildDocument(fm, path)
-	return ParseResult{Document: doc, SchemaViolations: violations}, nil
+	return ParseResult{Document: doc, SchemaViolations: violations, Warnings: warnings}, nil
 }
 
 // WriteReciprocal appends a reciprocal relation to a document's frontmatter.

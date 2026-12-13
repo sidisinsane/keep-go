@@ -199,8 +199,23 @@ fields:
 
 Remote URLs and paths outside the workspace are rejected. To change a built-in,
 copy it into the workspace and point the reference at the copy. The built-ins
-`genealogy` (for `kind: person`) and `experiment` (for `kind: experiment`) are
-active by default.
+are `genealogy` (for `kind: person`) and `experiment` (for `kind: experiment`).
+
+A document opts in to an extension by listing it in its frontmatter:
+
+```yaml
+kind: person
+status: review
+extensions: [genealogy]
+```
+
+Only listed extensions check a document's fields. Required fields are an error
+from `review` and a warning in `draft`. The lint output also reports these as
+warnings: a name listed twice, a listed extension whose `applies_when` kind
+differs from the document's, a field that belongs to an extension the document
+does not list, and an extension that matches the document's kind but is not
+listed. An unknown name, an extension without a usable definition, or two listed
+extensions that define one field differently are errors.
 
 All keys except `schema_version` are optional — omitting a section uses the app
 defaults.
