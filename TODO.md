@@ -103,7 +103,7 @@ are at the end of this file.
 
 ## Housekeeping
 
-- [ ] **Format** `gofmt` the files that were unformatted before M3
+- [x] **Format** `gofmt` the files that were unformatted before M3
   - Why: `gofmt -l` flags `cmd/cmd_test.go` (no newline at end of file), `internal/hashing/hashing.go`, `internal/hashing/hashing_test.go` and `internal/lint/lint_test.go` (struct field alignment). CI does not run gofmt, so the drift is not caught.
   - Acceptance: `gofmt -l .` prints nothing. The change is formatting only, with no edits to logic or tests.
   - Test: `gofmt -l .` is empty.

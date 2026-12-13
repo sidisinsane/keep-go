@@ -15,10 +15,10 @@ func makeLintResults() []document.ParseResult {
 	return []document.ParseResult{
 		{
 			Document: &document.Document{
-				Slug:    "ragu",
-				Title:   "Ragù alla Bolognese",
-				Kind:    "recipe",
-				Status:  "published",
+				Slug:       "ragu",
+				Title:      "Ragù alla Bolognese",
+				Kind:       "recipe",
+				Status:     "published",
 				SourcePath: "/tmp/ragu.md",
 				Relations: []document.Relation{
 					{Target: "soffritto", Type: "derived_from", AutoInjected: false},
@@ -28,10 +28,10 @@ func makeLintResults() []document.ParseResult {
 		},
 		{
 			Document: &document.Document{
-				Slug:    "soffritto",
-				Title:   "Soffritto Base",
-				Kind:    "recipe",
-				Status:  "canon",
+				Slug:       "soffritto",
+				Title:      "Soffritto Base",
+				Kind:       "recipe",
+				Status:     "canon",
 				SourcePath: "/tmp/soffritto.md",
 				Relations: []document.Relation{
 					{Target: "ragu", Type: "superseded_by", AutoInjected: true},
@@ -40,11 +40,11 @@ func makeLintResults() []document.ParseResult {
 		},
 		{
 			Document: &document.Document{
-				Slug:    "marcella-hazan",
-				Title:   "Marcella Hazan",
-				Kind:    "person",
-				Status:  "published",
-				Private: true,
+				Slug:       "marcella-hazan",
+				Title:      "Marcella Hazan",
+				Kind:       "person",
+				Status:     "published",
+				Private:    true,
 				SourcePath: "/tmp/marcella-hazan.md",
 				Relations: []document.Relation{
 					{Target: "ragu", Type: "inspired_by", AutoInjected: false},
@@ -57,12 +57,12 @@ func makeLintResults() []document.ParseResult {
 		},
 		{
 			Document: &document.Document{
-				Slug:    "unfinished-idea",
-				Title:   "Unfinished Idea",
-				Kind:    "note",
-				Status:  "draft",
+				Slug:       "unfinished-idea",
+				Title:      "Unfinished Idea",
+				Kind:       "note",
+				Status:     "draft",
 				SourcePath: "/tmp/unfinished-idea.md",
-				Relations: []document.Relation{},
+				Relations:  []document.Relation{},
 			},
 		},
 	}
@@ -160,10 +160,10 @@ func TestCleanWorkspace(t *testing.T) {
 	results := []document.ParseResult{
 		{
 			Document: &document.Document{
-				Slug:    "ragu",
-				Title:   "Ragù",
-				Kind:    "recipe",
-				Status:  "published",
+				Slug:       "ragu",
+				Title:      "Ragù",
+				Kind:       "recipe",
+				Status:     "published",
 				SourcePath: "/tmp/ragu.md",
 				Relations: []document.Relation{
 					{Target: "soffritto", Type: "derived_from", AutoInjected: false},
@@ -172,10 +172,10 @@ func TestCleanWorkspace(t *testing.T) {
 		},
 		{
 			Document: &document.Document{
-				Slug:    "soffritto",
-				Title:   "Soffritto",
-				Kind:    "recipe",
-				Status:  "canon",
+				Slug:       "soffritto",
+				Title:      "Soffritto",
+				Kind:       "recipe",
+				Status:     "canon",
 				SourcePath: "/tmp/soffritto.md",
 				Relations: []document.Relation{
 					{Target: "ragu", Type: "superseded_by", AutoInjected: true},
@@ -276,10 +276,10 @@ func TestNoInvalidPromotionOnDraft(t *testing.T) {
 	results := []document.ParseResult{
 		{
 			Document: &document.Document{
-				Slug:    "bad-draft",
-				Title:   "Bad Draft",
-				Kind:    "note",
-				Status:  "draft",
+				Slug:       "bad-draft",
+				Title:      "Bad Draft",
+				Kind:       "note",
+				Status:     "draft",
 				SourcePath: "/tmp/bad-draft.md",
 				Relations: []document.Relation{
 					{Target: "ghost", Type: "supports", AutoInjected: false},
@@ -302,12 +302,12 @@ func TestCompletenessRelationsWarning(t *testing.T) {
 	results := []document.ParseResult{
 		{
 			Document: &document.Document{
-				Slug:    "lonely",
-				Title:   "Lonely Doc",
-				Kind:    "note",
-				Status:  "draft",
+				Slug:       "lonely",
+				Title:      "Lonely Doc",
+				Kind:       "note",
+				Status:     "draft",
 				SourcePath: "/tmp/lonely.md",
-				Relations: []document.Relation{},
+				Relations:  []document.Relation{},
 			},
 		},
 	}
@@ -332,9 +332,9 @@ func TestNoCompletenessFieldWarning(t *testing.T) {
 	results := []document.ParseResult{
 		{
 			Document: &document.Document{
-				Slug:    "no-kind",
-				Title:   "No Kind",
-				Status:  "draft",
+				Slug:       "no-kind",
+				Title:      "No Kind",
+				Status:     "draft",
 				SourcePath: "/tmp/no-kind.md",
 				Relations: []document.Relation{
 					{Target: "other", Type: "supports", AutoInjected: false},

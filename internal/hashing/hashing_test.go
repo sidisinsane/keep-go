@@ -96,7 +96,7 @@ func TestContentHashWithComplexExtra(t *testing.T) {
 			"a": 1,
 			"b": 2.5,
 		},
-		"list": []any{"x", "y", "z"},
+		"list":  []any{"x", "y", "z"},
 		"float": 3.14,
 	}
 	h := ContentHash(doc)
