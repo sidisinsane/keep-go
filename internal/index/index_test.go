@@ -85,7 +85,7 @@ func TestRenderSeparatorWidths(t *testing.T) {
 		{Slug: "ragu", Title: "Ragù", Kind: "recipe", Status: "published", Summary: "Classic"},
 	}
 	rendered := Render(rows)
-	wantSep := "| ---- | ----- | ---- | ------ | ------- |"
+	wantSep := "| ---- | ---- | ----- | ---- | ------ | ------- |"
 	if !strings.Contains(rendered, wantSep) {
 		t.Errorf("separator not found in:\n%s", rendered)
 	}

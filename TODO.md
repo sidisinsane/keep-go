@@ -69,7 +69,7 @@ are at the end of this file.
 
 ## M3. Derived outputs (schema version 0.2.0)
 
-- [ ] **F11** paths in outputs
+- [x] **F11** paths in outputs
   - Acceptance: `index.md`, `graph.json`, `state.json` and `lint.json` identify each document by its path as well as its slug.
 - [ ] **F8** opt-in extension fields in outputs
   - Why: each extension decides which of its fields are worth showing.

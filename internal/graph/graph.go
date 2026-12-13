@@ -13,6 +13,7 @@ import (
 // Node represents a document in the graph.
 type Node struct {
 	Slug    string `json:"slug"`
+	Path    string `json:"path"`
 	Title   string `json:"title"`
 	Kind    string `json:"kind"`
 	Status  string `json:"status"`
@@ -46,6 +47,7 @@ func Build(results []document.ParseResult) *Graph {
 		d := r.Document
 		g.Nodes = append(g.Nodes, Node{
 			Slug:    d.Slug,
+			Path:    d.Path,
 			Title:   d.Title,
 			Kind:    d.Kind,
 			Status:  d.Status,
