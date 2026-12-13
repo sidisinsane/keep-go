@@ -135,7 +135,11 @@ func Load(workspaceRoot string) (*Config, error) {
 	cfg.KeepDir = filepath.Join(workspaceRoot, ".keep")
 	cfg.GraphPath = filepath.Join(cfg.KeepDir, "graph.json")
 	cfg.StatePath = filepath.Join(cfg.KeepDir, "state.json")
-	cfg.IndexPath = filepath.Join(workspaceRoot, "index.md")
+	indexFile, err := indexPath(workspaceRoot, stringValue(merged, "index"))
+	if err != nil {
+		return nil, err
+	}
+	cfg.IndexPath = indexFile
 
 	return cfg, nil
 }
@@ -215,15 +219,40 @@ func readExtensionRef(workspaceRoot, ref string) ([]byte, error) {
 	if strings.Contains(ref, "://") {
 		return nil, fmt.Errorf("remote references are not supported: %s", ref)
 	}
-	if filepath.IsAbs(ref) {
-		return nil, fmt.Errorf("absolute paths are not supported: %s", ref)
-	}
-	p := filepath.Join(workspaceRoot, filepath.Clean(ref))
-	rel, err := filepath.Rel(workspaceRoot, p)
-	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-		return nil, fmt.Errorf("path is outside the workspace: %s", ref)
+	p, err := workspacePath(workspaceRoot, ref)
+	if err != nil {
+		return nil, err
 	}
 	return os.ReadFile(p)
+}
+
+// workspacePath resolves a relative path from keep.yml to a path inside the
+// workspace. Absolute paths and paths that leave the workspace are rejected.
+func workspacePath(root, ref string) (string, error) {
+	if filepath.IsAbs(ref) {
+		return "", fmt.Errorf("absolute paths are not supported: %s", ref)
+	}
+	p := filepath.Join(root, filepath.Clean(ref))
+	rel, err := filepath.Rel(root, p)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return "", fmt.Errorf("path is outside the workspace: %s", ref)
+	}
+	return p, nil
+}
+
+// indexPath resolves the index key to a file inside the workspace. The index
+// may not be keep.yml or anything under .keep/, which keep owns.
+func indexPath(root, ref string) (string, error) {
+	p, err := workspacePath(root, ref)
+	if err != nil {
+		return "", err
+	}
+	rel, _ := filepath.Rel(root, p)
+	first := strings.SplitN(filepath.ToSlash(rel), "/", 2)[0]
+	if first == ".keep" || rel == "keep.yml" {
+		return "", fmt.Errorf("index may not be %s: keep owns that path", ref)
+	}
+	return p, nil
 }
 
 func buildExtension(raw map[string]any) Extension {

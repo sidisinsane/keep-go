@@ -13,6 +13,12 @@
       "type": "string",
       "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
     },
+    "index": {
+      "title": "Index Path",
+      "description": "Path to the generated index, relative to the workspace root. The file is excluded from scanning. It may not be keep.yml or anything under .keep/.",
+      "type": "string",
+      "minLength": 1
+    },
     "generated_banner": {
       "title": "Generated Banner",
       "description": "Text that marks a generated file. A Markdown file whose first line starts with this text is skipped silently. Must not be empty, since an empty banner would match every file.",
