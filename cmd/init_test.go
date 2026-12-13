@@ -17,7 +17,7 @@ func TestInitWritesKeepYmlAndKeepignore(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(keepYml) != "schema_version: \"0.1.0\"\n" {
+	if string(keepYml) != "schema_version: \"0.2.0\"\n" {
 		t.Errorf("keep.yml = %q, want only schema_version", keepYml)
 	}
 	ignore, err := os.ReadFile(filepath.Join(dir, ".keepignore"))
