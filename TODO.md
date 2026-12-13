@@ -90,6 +90,11 @@ are at the end of this file.
 
 ## M4. Vocabulary
 
+- [ ] **F13** `kind` decoupled from extensions
+  - Why: a form vocabulary should not also select extension fields. Coupling the two forced subject words such as `recipe` and `person` into `kind`.
+  - Acceptance: `applies_when` is removed from the extension file shape, from the loader and from the built-in extensions. The warnings for a listed extension whose kind differs and for an unlisted kind-matching extension are removed. The state entry's meaningful hash uses the fields of the document's listed extensions. An extension file that still has `applies_when` is a load error that names the key, so the removal is not silent. The README no longer describes kind triggers.
+  - Test: a document with `kind: person` and no listed extensions gets no extension fields; a listed extension applies whatever the kind; an extension file with `applies_when` is a load error.
+
 - [ ] **F6** vocabulary binding for `kind`
   - Why: `kind` is a controlled form vocabulary, so unknown terms should be caught.
   - Acceptance: a `vocabularies` map in `keep.yml`; the vocabulary file is validated against `keep-vocabulary.schema.json` on load; an unknown `kind` term is a warning in `draft` and an error from `review`; a missing `kind` is an error at every status.
@@ -103,6 +108,11 @@ are at the end of this file.
 
 ## Housekeeping
 
+- [ ] **Schema IDs** point at the raw `main` URLs
+  - Why: a tag-pinned `$id` needs a bump at every release, and it is easy to miss.
+  - Acceptance: every schema in `schema/` has a `$id` of its raw `main` URL, and `internal/schema/` matches `schema/` exactly.
+  - Test: the Fix 6 drift check passes.
+
 - [x] **Format** `gofmt` the files that were unformatted before M3
   - Why: `gofmt -l` flags `cmd/cmd_test.go` (no newline at end of file), `internal/hashing/hashing.go`, `internal/hashing/hashing_test.go` and `internal/lint/lint_test.go` (struct field alignment). CI does not run gofmt, so the drift is not caught.
   - Acceptance: `gofmt -l .` prints nothing. The change is formatting only, with no edits to logic or tests.
@@ -114,12 +124,13 @@ are at the end of this file.
 - **Whitelisting:** gitignore negation in `.keepignore` (F2).
 - **Kind severity:** a warning in `draft`, an error from `review` (F6). A missing `kind` is always an error.
 - **Tags:** opt-in vocabulary binding, with `related` entries checked when bound (F6).
-- **Extension activation:** the `extensions` field in frontmatter, with names from `keep.yml`. No extension ever constrains a `kind` value (F9).
+- **Extension activation:** only the `extensions` field in frontmatter, with names from `keep.yml`. `kind` never activates or constrains an extension, and extensions have no `applies_when` (F13). Supersedes the F9 kind trigger.
+- **Schema IDs:** each schema's `$id` is the raw URL of its file on `main`, with no version in it. Nothing fetches these over the network: the schemas are embedded, so the IDs need no per-release bump.
 - **Missing required fields:** the status rule used for `kind` (F9).
 - **Extension fields in outputs:** opt-in per field through `x-keep` (F8).
 - **Banner plus frontmatter:** the banner wins, silently (F4).
 - **Banner config key:** `generated_banner` (F4).
-- **Schema version:** `0.2.0` for M1 to M3.
+- **Schema version:** the repo release tag. `keep.yml`'s `schema_version` names the release the workspace was written for. Schema files carry no version of their own. This replaces the rule that pinned `0.2.0` for M1 to M3.
 - **Paths in outputs:** workspace-relative, with duplicate slugs as a load error (F11).
 - **Authoring copy of the config schema:** generated from the installed app's schema (F10, Fix 6).
 - **Panics:** embedded schema initialisation may panic, since a failure is a build defect. Runtime input (workspace config and extension files) must return errors (Fix 5, F3).
