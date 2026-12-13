@@ -83,10 +83,18 @@ func resolveWorkspace() (string, error) {
 	if err != nil {
 		return "", err
 	}
-	for _, name := range []string{"keep.yml", "keep.yaml", "keep.json"} {
-		if _, err := os.Stat(filepath.Join(cwd, name)); err == nil {
-			return cwd, nil
+	// Walk up from the current directory to the nearest config file.
+	for dir := cwd; ; {
+		for _, name := range []string{"keep.yml", "keep.yaml", "keep.json"} {
+			if _, err := os.Stat(filepath.Join(dir, name)); err == nil {
+				return dir, nil
+			}
 		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			break
+		}
+		dir = parent
 	}
-	return "", fmt.Errorf("no keep config file found in %s (keep.yml, keep.yaml, or keep.json)\nMake sure you are running 'keep' from your workspace root.", cwd)
+	return "", fmt.Errorf("no keep config file found in %s or any parent folder (keep.yml, keep.yaml, or keep.json)\nMake sure you are running 'keep' from your workspace root or one of its subfolders.", cwd)
 }

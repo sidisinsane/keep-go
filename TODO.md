@@ -51,7 +51,7 @@ are at the end of this file.
 - [x] **F5** configurable index path
   - Why: with several scan folders, the index may belong elsewhere.
   - Acceptance: an `index` key in `keep.yml`, default `index.md` at the root; the configured path is excluded from scanning; `.keep/` and `keep.yml` stay at the root.
-- [ ] **F7** workspace discovery
+- [x] **F7** workspace discovery
   - Why: commands should work from a subfolder.
   - Acceptance: a command run from a subfolder finds the nearest `keep.yml` above it.
 - [ ] **F12** `keep init` scaffolds a new workspace
