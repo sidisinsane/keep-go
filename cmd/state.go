@@ -18,7 +18,10 @@ func runState(ws string) error {
 	if err != nil {
 		return err
 	}
-	current := state.Load(cfg.StatePath)
+	current, err := state.Load(cfg.StatePath)
+	if err != nil {
+		return err
+	}
 	updated := state.Update(current, results, cfg)
 	if err := state.Write(updated, cfg.StatePath); err != nil {
 		return err

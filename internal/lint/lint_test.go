@@ -117,7 +117,7 @@ func TestSchemaInvalidDocumentInReport(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr, ok := report.Documents["invalid-doc"]
 	if !ok {
@@ -144,7 +144,7 @@ func TestSchemaInvalidDocumentSkipsLinterRules(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["invalid-doc"]
 	if len(dr.HardViolations) > 0 {
@@ -184,7 +184,7 @@ func TestCleanWorkspace(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	if report.Summary.HardViolations != 0 {
 		t.Errorf("hard violations = %d, want 0", report.Summary.HardViolations)
@@ -197,7 +197,7 @@ func TestCleanWorkspace(t *testing.T) {
 func TestDanglingSlug(t *testing.T) {
 	results := makeLintResults()
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["ragu"]
 	found := false
@@ -239,7 +239,7 @@ func TestPrivateTargetInPublicDoc(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["public"]
 	found := false
@@ -257,7 +257,7 @@ func TestPrivateTargetInPublicDoc(t *testing.T) {
 func TestInvalidPromotion(t *testing.T) {
 	results := makeLintResults()
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["ragu"]
 	found := false
@@ -288,7 +288,7 @@ func TestNoInvalidPromotionOnDraft(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["bad-draft"]
 	for _, v := range dr.HardViolations {
@@ -312,7 +312,7 @@ func TestCompletenessRelationsWarning(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["lonely"]
 	found := false
@@ -344,7 +344,7 @@ func TestNoCompletenessFieldWarning(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["no-kind"]
 	for _, v := range dr.Warnings {
@@ -380,7 +380,7 @@ func TestMissingReciprocal(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["a"]
 	found := false
@@ -471,7 +471,7 @@ func TestAutoInjectSupersededBy(t *testing.T) {
 		t.Fatal(err)
 	}
 	results := []document.ParseResult{resultA, resultB}
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	// b should have received an injected superseded_by from a
 	dr := report.Documents["b"]
@@ -502,7 +502,7 @@ func TestNoReinjectExisting(t *testing.T) {
 		t.Fatal(err)
 	}
 	results := []document.ParseResult{resultA, resultB}
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	dr := report.Documents["b"]
 	if len(dr.Injected) > 0 {
@@ -548,7 +548,7 @@ func TestExitCodeSchemaInvalid(t *testing.T) {
 		},
 	}
 	cfg := makeLintConfig()
-	s := state.Load("")
+	s := loadEmptyState(t)
 	report := Run(results, s, cfg)
 	if report.Summary.SchemaInvalid == 0 {
 		t.Error("expected schema-invalid documents to cause non-zero schema_invalid count")
@@ -565,4 +565,14 @@ func TestReportCarriesPath(t *testing.T) {
 	if got := report.Documents["ragu"].Path; got != "recipes/ragu.md" {
 		t.Errorf("report path = %q, want recipes/ragu.md", got)
 	}
+}
+
+// loadEmptyState returns the state of a workspace with no state file yet.
+func loadEmptyState(t *testing.T) *state.State {
+	t.Helper()
+	s, err := state.Load("")
+	if err != nil {
+		t.Fatalf("Load empty state: %v", err)
+	}
+	return s
 }

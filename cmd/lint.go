@@ -22,7 +22,10 @@ func runLint(ws string) error {
 	if err != nil {
 		return err
 	}
-	s := state.Load(cfg.StatePath)
+	s, err := state.Load(cfg.StatePath)
+	if err != nil {
+		return err
+	}
 	report := lint.Run(scan.Results, s, cfg)
 	report.Summary.Ignored = scan.Ignored
 	report.IgnoreWarnings = scan.Warnings
