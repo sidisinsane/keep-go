@@ -2,7 +2,6 @@ package config
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -61,50 +60,6 @@ func TestLoadPrecedence(t *testing.T) {
 	// keep.yml wins; it has no staleness override so defaults apply.
 	if draft := cfg.Staleness["draft"].Days; draft == nil || *draft != 14 {
 		t.Errorf("draft days = %v, want 14 (default)", draft)
-	}
-}
-
-func TestLoadMissingFile(t *testing.T) {
-	dir := t.TempDir()
-	if os.Getenv("_TEST_EXIT") == "1" {
-		_, _ = Load(dir)
-		return
-	}
-	cmd := exec.Command(os.Args[0], "-test.run=TestLoadMissingFile")
-	cmd.Dir = "."
-	cmd.Env = append(os.Environ(), "_TEST_EXIT=1")
-	out, _ := cmd.CombinedOutput()
-	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 {
-		t.Errorf("exit code = %d, want 1", cmd.ProcessState.ExitCode())
-	}
-	stderr := string(out)
-	if !strings.Contains(stderr, "no keep config file found") {
-		t.Errorf("stderr missing 'no keep config file found': %q", stderr)
-	}
-	if !strings.Contains(stderr, "workspace root") {
-		t.Errorf("stderr missing 'workspace root': %q", stderr)
-	}
-}
-
-func TestLoadSchemaViolation(t *testing.T) {
-	dir := t.TempDir()
-	if err := os.WriteFile(filepath.Join(dir, "keep.yml"), []byte("schema_version: 99\n"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if os.Getenv("_TEST_EXIT") == "1" {
-		_, _ = Load(dir)
-		return
-	}
-	cmd := exec.Command(os.Args[0], "-test.run=TestLoadSchemaViolation")
-	cmd.Dir = "."
-	cmd.Env = append(os.Environ(), "_TEST_EXIT=1")
-	out, _ := cmd.CombinedOutput()
-	if cmd.ProcessState == nil || cmd.ProcessState.ExitCode() != 1 {
-		t.Errorf("exit code = %d, want 1", cmd.ProcessState.ExitCode())
-	}
-	stderr := string(out)
-	if !strings.Contains(stderr, "schema_version") {
-		t.Logf("stderr: %q", stderr)
 	}
 }
 
@@ -168,6 +123,9 @@ func TestLoadMissingFileReturnsError(t *testing.T) {
 	}
 	if !strings.Contains(err.Error(), "no keep config file found") {
 		t.Errorf("error = %q, want mention of missing config", err)
+	}
+	if !strings.Contains(err.Error(), "workspace root") {
+		t.Errorf("error = %q, want hint about the workspace root", err)
 	}
 }
 
