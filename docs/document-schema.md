@@ -1,3 +1,15 @@
+
+
+
+
+
+
+
+
+
+
+
+
 ## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-document.schema.json"></a>Keep Document
 
 Referenced by Schema ID: <a href="#"></a>
@@ -15,3 +27,4 @@ Referenced by Schema ID: <a href="#"></a>
 | `summary` | `string` | One-sentence description of the document. Used to populate index.md. Intended to be written by an LLM during ingest. |  |  |  |
 | `tags` | `string[]` | **Freeform tags for discovery and filtering.** |  |  |  |
 | `title` | `string` | **Human-readable document title.** |  |  |  |
+

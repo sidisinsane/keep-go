@@ -35,7 +35,7 @@ func TestConfigSchemaVersionDefault(t *testing.T) {
 	if err != nil {
 		t.Fatalf("ConfigSchemaVersion: %v", err)
 	}
-	if v != "0.1.0" {
-		t.Errorf("ConfigSchemaVersion = %q, want 0.1.0", v)
+	if v != "0.2.0" {
+		t.Errorf("ConfigSchemaVersion = %q, want 0.2.0", v)
 	}
 }

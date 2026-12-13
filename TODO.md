@@ -82,9 +82,9 @@ are at the end of this file.
 - [x] **Fix 3** state kept for invalid documents
   - Why: a document that is fixed later currently loses its modification history.
   - Acceptance: a document still on disk but currently invalid keeps its state entry.
-- [ ] **Schema version** bumped to `0.2.0`
+- [x] **Schema version** bumped to `0.2.0`
   - Acceptance: the `schema_version` in the config schema is `0.2.0`, changed once for M1 to M3.
-- [ ] Regenerate the schema docs with `scripts/generate-schema-docs.sh` after the schema changes.
+- [x] Regenerate the schema docs with `scripts/generate-schema-docs.sh` after the schema changes.
 
 **M3 done when:** all earlier checks pass and the regenerated docs are in the same PR.
 
