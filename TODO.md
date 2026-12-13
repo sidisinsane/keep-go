@@ -101,7 +101,7 @@ are at the end of this file.
   - Test: one case per status, plus a missing `kind`.
 - [ ] **F6** opt-in tags vocabulary
   - Why: tags stay free unless the owner binds a vocabulary; subgenres belong in tags.
-  - Acceptance: binding `tags` checks each list element; without a binding, tags are free-form; each `related` entry of a bound tags vocabulary must be one of its terms, checked on load.
+  - Acceptance: binding `tags` checks each list element; without a binding, tags are free-form; each `related.tags` entry of a term in a bound tags vocabulary must be a term of that vocabulary, checked on load. Entries under other keys are not checked.
   - Decided: a value outside a bound tags vocabulary has the same severity as `kind`.
 
 **M4 done when:** the M3 checks pass and the README documents `vocabularies`.
