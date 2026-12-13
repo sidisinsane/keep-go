@@ -1,5 +1,3 @@
-applies_when:
-  kind: experiment
 additional_required: [hypothesis, outcome]
 fields:
   hypothesis:

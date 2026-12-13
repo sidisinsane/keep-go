@@ -10,11 +10,11 @@ import (
 )
 
 // extensionFixtures is a workspace with two recipe extensions that disagree
-// on a field, and one extension file with no applies_when.
+// on a field, and one extension file with no kind rule.
 var extensionFixtures = map[string]string{
 	"keep.yml":              "schema_version: \"0.1.0\"\nextensions:\n  recipe: ./extensions/recipe.yml\n  rival: ./extensions/rival.yml\n  broken: ./extensions/broken.yml\n",
-	"extensions/recipe.yml": "applies_when: {kind: recipe}\nadditional_required: [source]\nfields:\n  source: {type: string}\n",
-	"extensions/rival.yml":  "applies_when: {kind: recipe}\nadditional_required: []\nfields:\n  source: {type: isodate}\n",
+	"extensions/recipe.yml": "additional_required: [source]\nfields:\n  source: {type: string}\n",
+	"extensions/rival.yml":  "additional_required: []\nfields:\n  source: {type: isodate}\n",
 	"extensions/broken.yml": "additional_required: [x]\nfields:\n  x: {type: string}\n",
 }
 

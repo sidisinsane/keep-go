@@ -276,11 +276,10 @@ extensions:
 ```
 
 Each extension is a reference: `keep:<name>` for a built-in, or a path to an
-extension file inside the workspace. An extension file has the same shape as
-the example below:
+extension file inside the workspace. An extension file has the shape of the example below. It has no `applies_when`
+key: a file that still has one fails to load.
 
 ```yaml
-applies_when: { kind: recipe }
 additional_required:
   - source
 fields:
@@ -302,7 +301,8 @@ fields:
 
 Remote URLs and paths outside the workspace are rejected. To change a built-in,
 copy it into the workspace and point the reference at the copy. The built-ins
-are `genealogy` (for `kind: person`) and `experiment` (for `kind: experiment`).
+are `genealogy` (for people) and `experiment` (for experiments). Listing one is
+what activates it; the kind of a document does not.
 
 A document opts in to an extension by listing it in its frontmatter:
 
@@ -314,10 +314,9 @@ extensions: [genealogy]
 
 Only listed extensions check a document's fields. Required fields are an error
 from `review` and a warning in `draft`. The lint output also reports these as
-warnings: a name listed twice, a listed extension whose `applies_when` kind
-differs from the document's, a field that belongs to an extension the document
-does not list, and an extension that matches the document's kind but is not
-listed. An unknown name, an extension without a usable definition, or two listed
+warnings: a name listed twice, and a field that belongs to an extension the
+document does not list. Kind plays no part in choosing extensions: a document
+gets an extension's fields only by listing it. An unknown name, an extension without a usable definition, or two listed
 extensions that define one field differently are errors.
 
 All keys except `schema_version` are optional — omitting a section uses the app

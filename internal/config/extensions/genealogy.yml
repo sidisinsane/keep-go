@@ -1,5 +1,3 @@
-applies_when:
-  kind: person
 additional_required: [birth_date, family_name]
 fields:
   birth_date:
