@@ -339,6 +339,12 @@ The vocabulary file must validate against the vocabulary schema, and its
 Without a binding, `kind` is free text. The file is checked when the config is
 loaded, so an invalid vocabulary stops every command.
 
+Bind `tags` the same way to govern the tags list. Each tag in a document that is
+not a term of the vocabulary is a warning in `draft` and an error from `review`.
+Without a binding, tags are free-form. A tags vocabulary also checks, on load,
+that each `related.tags` entry of a term is a term of that same file; entries
+under other `related` keys are not checked.
+
 All keys except `schema_version` are optional — omitting a section uses the app
 defaults.
 

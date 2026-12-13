@@ -429,3 +429,33 @@ func TestVocabularyPathOutsideWorkspaceRejected(t *testing.T) {
 		t.Fatal("Load with a vocabulary outside the workspace: want error, got nil")
 	}
 }
+
+func TestTagsRelatedTagMustBeATerm(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  tags: ./vocabularies/tags.yml\n",
+		"vocabularies/tags.yml": "field: tags\nsections:\n  genre:\n    terms:\n      - term: novel\n        description: Long fiction.\n        related:\n          tags: [missing]\n",
+	})
+	if _, err := Load(dir); err == nil || !strings.Contains(err.Error(), "missing") {
+		t.Fatalf("Load with a related tag that is not a term: err = %v, want an error naming missing", err)
+	}
+}
+
+func TestTagsRelatedTagValidLoads(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  tags: ./vocabularies/tags.yml\n",
+		"vocabularies/tags.yml": "field: tags\nsections:\n  genre:\n    terms:\n      - term: novel\n        description: Long fiction.\n        related:\n          tags: [classic]\n      - term: classic\n        description: Old canon.\n",
+	})
+	if _, err := Load(dir); err != nil {
+		t.Fatalf("Load with a related tag that is a term: %v", err)
+	}
+}
+
+func TestTagsRelatedOtherKeysNotChecked(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  tags: ./vocabularies/tags.yml\n",
+		"vocabularies/tags.yml": "field: tags\nsections:\n  genre:\n    terms:\n      - term: novel\n        description: Long fiction.\n        related:\n          kind: [letter]\n",
+	})
+	if _, err := Load(dir); err != nil {
+		t.Fatalf("Load with a related entry under another key: %v", err)
+	}
+}

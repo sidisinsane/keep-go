@@ -99,9 +99,9 @@ are at the end of this file.
   - Why: `kind` is a controlled form vocabulary, so unknown terms should be caught.
   - Acceptance: a `vocabularies` map in `keep.yml`; the vocabulary file is validated against `keep-vocabulary.schema.json` on load; an unknown `kind` term is a warning in `draft` and an error from `review`; a missing or empty `kind` is an error at every status.
   - Test: one case per status, plus a missing `kind`.
-- [ ] **F6** opt-in tags vocabulary
+- [x] **F6** opt-in tags vocabulary
   - Why: tags stay free unless the owner binds a vocabulary; subgenres belong in tags.
-  - Acceptance: binding `tags` checks each list element; without a binding, tags are free-form; each `related` entry of a bound tags vocabulary must be one of its terms, checked on load.
+  - Acceptance: binding `tags` checks each list element; without a binding, tags are free-form; each `related.tags` entry of a term in a bound tags vocabulary must be a term of that vocabulary, checked on load. Entries under other keys are not checked.
   - Decided: a value outside a bound tags vocabulary has the same severity as `kind`.
 
 **M4 done when:** the M3 checks pass and the README documents `vocabularies`.
