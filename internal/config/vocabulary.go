@@ -49,9 +49,40 @@ func loadVocabularies(root string, refs map[string]any) (map[string]Vocabulary, 
 		if governed, _ := raw["field"].(string); governed != field {
 			return nil, fmt.Errorf("vocabulary %q: file %s governs field %q; the key must match", field, ref, governed)
 		}
+		if governed == "tags" {
+			if problems := relatedTagProblems(raw); len(problems) > 0 {
+				return nil, fmt.Errorf("vocabulary %q: invalid related tags in %s:\n%s", field, ref, strings.Join(problems, "\n"))
+			}
+		}
 		out[field] = Vocabulary{Field: field, Terms: termsOf(raw)}
 	}
 	return out, nil
+}
+
+// relatedTagProblems returns one line per related.tags entry in a tags
+// vocabulary that is not a term of that same file. Entries under other
+// related keys are not checked.
+func relatedTagProblems(raw map[string]any) []string {
+	terms := termsOf(raw)
+	sections, _ := raw["sections"].(map[string]any)
+	var problems []string
+	for _, s := range sections {
+		section, _ := s.(map[string]any)
+		list, _ := section["terms"].([]any)
+		for _, item := range list {
+			t, _ := item.(map[string]any)
+			name, _ := t["term"].(string)
+			related, _ := t["related"].(map[string]any)
+			tags, _ := related["tags"].([]any)
+			for _, tag := range tags {
+				if ref, ok := tag.(string); ok && !slices.Contains(terms, ref) {
+					problems = append(problems, fmt.Sprintf("term %q: related tag %q is not a term of this vocabulary", name, ref))
+				}
+			}
+		}
+	}
+	slices.Sort(problems)
+	return problems
 }
 
 // termsOf returns the sorted terms from every section of a vocabulary.

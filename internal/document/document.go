@@ -94,6 +94,9 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 		kindViolations, kindWarnings := checkKind(fm, stringVal(fm, "status"), cfg)
 		violations = append(violations, kindViolations...)
 		warnings = append(warnings, kindWarnings...)
+		tagViolations, tagWarnings := checkTags(fm, stringVal(fm, "status"), cfg)
+		violations = append(violations, tagViolations...)
+		warnings = append(warnings, tagWarnings...)
 	}
 
 	doc := buildDocument(fm, path)
