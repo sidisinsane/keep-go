@@ -124,3 +124,32 @@ func TestWhitelistRecipeScansOnlyDrafts(t *testing.T) {
 		t.Errorf("Load returned %d documents, want only drafts/a.md", len(results))
 	}
 }
+
+func TestConfiguredIndexIsExcludedAndRootIndexIsScanned(t *testing.T) {
+	doc := func(slug string) string {
+		return "---\nslug: " + slug + "\ntitle: T\nkind: recipe\nstatus: draft\ndate_created: 2026-01-01\ntags: []\n---\n"
+	}
+	dir := writeWorkspaceFiles(t, map[string]string{
+		"keep.yml":      "schema_version: \"0.1.0\"\nindex: docs/index.md\n",
+		"docs/index.md": doc("generated-index"),
+		"index.md":      doc("root-index"),
+	})
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	results, err := Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	slugs := map[string]bool{}
+	for _, r := range results {
+		slugs[r.Document.Slug] = true
+	}
+	if slugs["generated-index"] {
+		t.Error("the configured index must be excluded from scanning")
+	}
+	if !slugs["root-index"] {
+		t.Error("with index set elsewhere, the root index.md is an ordinary document and must be scanned")
+	}
+}
