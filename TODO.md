@@ -108,7 +108,7 @@ are at the end of this file.
 
 ## Housekeeping
 
-- [ ] **Schema IDs** point at the raw `main` URLs
+- [x] **Schema IDs** point at the raw `main` URLs
   - Why: a tag-pinned `$id` needs a bump at every release, and it is easy to miss.
   - Acceptance: every schema in `schema/` has a `$id` of its raw `main` URL, and `internal/schema/` matches `schema/` exactly.
   - Test: the Fix 6 drift check passes.

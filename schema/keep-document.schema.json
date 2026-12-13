@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-document.schema.json",
+  "$id": "https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-document.schema.json",
   "title": "Keep Document",
   "description": "Core schema for a Keep workspace document. Every Markdown file in a Keep workspace must satisfy this schema regardless of its kind.",
   "type": "object",
