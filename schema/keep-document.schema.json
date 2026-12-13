@@ -19,8 +19,9 @@
     },
     "kind": {
       "title": "Kind",
-      "description": "Semantic document type, e.g. 'recipe', 'person', 'note', 'experiment'. Drives extension selection.",
-      "type": "string"
+      "description": "Document type, e.g. 'letter' or 'report'. Checked against the kind vocabulary when one is bound. It never selects an extension.",
+      "type": "string",
+      "minLength": 1
     },
     "status": {
       "title": "Status",

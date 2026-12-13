@@ -67,6 +67,7 @@ type Config struct {
 	Completeness     CompletenessConfig
 	RelationSymmetry map[string]RelationSymmetry
 	Extensions       map[string]Extension
+	Vocabularies     map[string]Vocabulary // by frontmatter field
 	WorkspaceRoot    string
 	KeepDir          string
 	GraphPath        string
@@ -127,6 +128,13 @@ func Load(workspaceRoot string) (*Config, error) {
 	// 6. Resolve extension references.
 	refs, _ := merged["extensions"].(map[string]any)
 	cfg.Extensions, err = loadExtensions(workspaceRoot, refs)
+	if err != nil {
+		return nil, err
+	}
+
+	// 6b. Resolve vocabulary references.
+	vocabRefs, _ := merged["vocabularies"].(map[string]any)
+	cfg.Vocabularies, err = loadVocabularies(workspaceRoot, vocabRefs)
 	if err != nil {
 		return nil, err
 	}

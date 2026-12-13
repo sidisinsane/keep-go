@@ -95,9 +95,9 @@ are at the end of this file.
   - Acceptance: `applies_when` is removed from the extension file shape, from the loader and from the built-in extensions. The warnings for a listed extension whose kind differs and for an unlisted kind-matching extension are removed. The state entry's meaningful hash uses the fields of the document's listed extensions. An extension file that still has `applies_when` is a load error that names the key, so the removal is not silent. The README no longer describes kind triggers.
   - Test: a document with `kind: person` and no listed extensions gets no extension fields; a listed extension applies whatever the kind; an extension file with `applies_when` is a load error.
 
-- [ ] **F6** vocabulary binding for `kind`
+- [x] **F6** vocabulary binding for `kind`
   - Why: `kind` is a controlled form vocabulary, so unknown terms should be caught.
-  - Acceptance: a `vocabularies` map in `keep.yml`; the vocabulary file is validated against `keep-vocabulary.schema.json` on load; an unknown `kind` term is a warning in `draft` and an error from `review`; a missing `kind` is an error at every status.
+  - Acceptance: a `vocabularies` map in `keep.yml`; the vocabulary file is validated against `keep-vocabulary.schema.json` on load; an unknown `kind` term is a warning in `draft` and an error from `review`; a missing or empty `kind` is an error at every status.
   - Test: one case per status, plus a missing `kind`.
 - [ ] **F6** opt-in tags vocabulary
   - Why: tags stay free unless the owner binds a vocabulary; subgenres belong in tags.

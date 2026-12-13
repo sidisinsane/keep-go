@@ -90,7 +90,10 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	if cfg != nil {
 		extViolations, extWarnings := checkExtensions(fm, stringVal(fm, "status"), cfg)
 		violations = append(violations, extViolations...)
-		warnings = extWarnings
+		warnings = append(warnings, extWarnings...)
+		kindViolations, kindWarnings := checkKind(fm, stringVal(fm, "status"), cfg)
+		violations = append(violations, kindViolations...)
+		warnings = append(warnings, kindWarnings...)
 	}
 
 	doc := buildDocument(fm, path)
