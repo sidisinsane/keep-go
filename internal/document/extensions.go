@@ -23,7 +23,7 @@ func checkExtensions(fm map[string]any, kind, status string, cfg *config.Config)
 	var order []string
 	for _, name := range names {
 		if seen[name] {
-			warnings = append(warnings, fmt.Sprintf("extensions: %q is listed more than once", name))
+			warnings = append(warnings, fmt.Sprintf("extensions: duplicate entry %q", name))
 			continue
 		}
 		seen[name] = true
