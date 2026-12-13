@@ -325,3 +325,26 @@ func mustLoad(t *testing.T, path string) *State {
 	}
 	return s
 }
+
+func TestUpdateKeepsInvalidDocumentState(t *testing.T) {
+	before := DocumentState{
+		Path:                       "recipes/ragu.md",
+		LastMeaningfulModification: "2026-01-01T00:00:00Z",
+		ContentHash:                "h",
+		MeaningfulHash:             "m",
+		StatusAtLastCheck:          "draft",
+	}
+	current := &State{Documents: map[string]DocumentState{"ragu": before}}
+	results := []document.ParseResult{{
+		Document:         &document.Document{Slug: "ragu", Path: "recipes/ragu.md", SourcePath: "/x/recipes/ragu.md"},
+		SchemaViolations: []string{"missing field"},
+	}}
+	s := Update(current, results, &config.Config{})
+	got, ok := s.Documents["ragu"]
+	if !ok {
+		t.Fatal("a document still on disk but invalid lost its state entry")
+	}
+	if got.LastMeaningfulModification != before.LastMeaningfulModification {
+		t.Errorf("last meaningful modification = %q, want %q", got.LastMeaningfulModification, before.LastMeaningfulModification)
+	}
+}
