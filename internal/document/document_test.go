@@ -161,16 +161,6 @@ func TestParseExtraFields(t *testing.T) {
 	}
 }
 
-// anyContains reports whether any message in msgs contains sub.
-func anyContains(msgs []string, sub string) bool {
-	for _, m := range msgs {
-		if strings.Contains(m, sub) {
-			return true
-		}
-	}
-	return false
-}
-
 // assertUnparsed checks that a file with broken frontmatter parses to a result
 // whose schema violations name the problem. It is a violation, not an error,
 // so lint reports it.

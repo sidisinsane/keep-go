@@ -18,7 +18,7 @@ func TestLoadWorkspace(t *testing.T) {
 		t.Fatalf("Load workspace: %v", err)
 	}
 	// Workspace has 4 valid docs (ragu, soffritto, marcella-hazan, unfinished-idea)
-	// plus bad.md, which has no frontmatter: it loads with a schema violation.
+	// The fixture holds only valid documents; broken files live in testdata/invalid.
 	var validCount int
 	for _, r := range results {
 		if len(r.SchemaViolations) == 0 {
@@ -133,7 +133,7 @@ func TestLoadWithSchemaInvalidDocuments(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Load workspace: %v", err)
 	}
-	// invalid dir has 4 invalid files + no keep.yml file (we just wrote it)
+	// invalid dir has 5 invalid files (bad-no-frontmatter.md among them); the keep.yml we just wrote is not a document
 	// Let's check that schema-invalid docs are included in results
 	foundInvalid := false
 	for _, r := range results {
