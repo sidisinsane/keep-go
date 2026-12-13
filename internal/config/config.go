@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"gopkg.in/yaml.v3"
@@ -88,31 +89,24 @@ func Load(workspaceRoot string) (*Config, error) {
 		found = p
 		if filepath.Ext(name) == ".json" {
 			if err := json.Unmarshal(data, &workspaceRaw); err != nil {
-				fmt.Fprintf(os.Stderr, "error: %v\n", err)
-				os.Exit(1)
+				return nil, fmt.Errorf("parse %s: %w", name, err)
 			}
 		} else {
 			if err := yaml.Unmarshal(data, &workspaceRaw); err != nil {
-				fmt.Fprintf(os.Stderr, "error: %v\n", err)
-				os.Exit(1)
+				return nil, fmt.Errorf("parse %s: %w", name, err)
 			}
 		}
 		break
 	}
 
 	if found == "" {
-		fmt.Fprintf(os.Stderr, "error: no keep config file found in %s (keep.yml, keep.yaml, or keep.json)\nMake sure you are running 'keep' from your workspace root.\n", workspaceRoot)
-		os.Exit(1)
+		return nil, fmt.Errorf("no keep config file found in %s (keep.yml, keep.yaml, or keep.json)\nMake sure you are running 'keep' from your workspace root", workspaceRoot)
 	}
 
 	// 3. Validate workspace config against schema.
 	normaliseYAML(workspaceRaw)
-	violations := schema.ValidateConfig(workspaceRaw)
-	if len(violations) > 0 {
-		for _, v := range violations {
-			fmt.Fprintf(os.Stderr, "error: %s\n", v)
-		}
-		os.Exit(1)
+	if violations := schema.ValidateConfig(workspaceRaw); len(violations) > 0 {
+		return nil, fmt.Errorf("invalid config:\n%s", strings.Join(violations, "\n"))
 	}
 
 	// 4. Deep-merge.
@@ -121,8 +115,7 @@ func Load(workspaceRoot string) (*Config, error) {
 	// 5. Populate Config.
 	cfg, err := buildConfig(merged)
 	if err != nil {
-		fmt.Fprintf(os.Stderr, "error: %v\n", err)
-		os.Exit(1)
+		return nil, err
 	}
 
 	cfg.WorkspaceRoot = workspaceRoot
