@@ -160,3 +160,43 @@ func TestRelationSymmetryFixed(t *testing.T) {
 		t.Error("relation_symmetry.supersedes missing")
 	}
 }
+func TestLoadMissingFileReturnsError(t *testing.T) {
+	dir := t.TempDir()
+	_, err := Load(dir)
+	if err == nil {
+		t.Fatal("Load with no config file: want error, got nil")
+	}
+	if !strings.Contains(err.Error(), "no keep config file found") {
+		t.Errorf("error = %q, want mention of missing config", err)
+	}
+}
+
+func TestLoadMalformedYAMLReturnsError(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "keep.yml"), []byte("schema_version: [unclosed\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with malformed YAML: want error, got nil")
+	}
+}
+
+func TestLoadMalformedJSONReturnsError(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "keep.json"), []byte(`{"schema_version":`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with malformed JSON: want error, got nil")
+	}
+}
+
+func TestLoadSchemaViolationReturnsError(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "keep.yml"), []byte("unknown_key: true\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with schema violation: want error, got nil")
+	}
+}
