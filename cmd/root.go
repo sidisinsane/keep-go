@@ -13,7 +13,7 @@ import (
 func Run(args []string) {
 	fs := flag.NewFlagSet("keep", flag.ExitOnError)
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n\nOptions:\n")
+		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n  schema  Print an embedded schema (config, document, person, experiment)\n\nOptions:\n")
 		fs.PrintDefaults()
 	}
 	verbose := fs.Bool("v", false, "Enable debug logging.")
@@ -28,6 +28,15 @@ func Run(args []string) {
 	if len(remaining) == 0 {
 		fs.Usage()
 		os.Exit(1)
+	}
+
+	// schema reads embedded data, so it runs without a workspace.
+	if remaining[0] == "schema" {
+		if err := runSchema(remaining[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			os.Exit(1)
+		}
+		return
 	}
 
 	ws, err := resolveWorkspace()

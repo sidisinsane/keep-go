@@ -25,7 +25,7 @@ are at the end of this file.
   - Why: the document says which extensions it conforms to, and the names come from `keep.yml`.
   - Acceptance: a listed extension without a valid schema is an error; an unknown name in `extensions` is an error; a duplicate name is a warning; a field of an undeclared extension is a warning; two declared extensions defining one field differently is an error; a missing required field is a warning in `draft` and an error from `review`.
   - Test: one case per rule.
-- [ ] **F10** `keep schema <name>` prints an embedded schema
+- [x] **F10** `keep schema <name>` prints an embedded schema
   - Why: tooling copies schemas from the installed app, which is the single source of truth.
   - Acceptance: `config`, `document`, `person` and `experiment` each print their schema; an unknown name exits non-zero.
 - [ ] **Fix 6** schema drift check
