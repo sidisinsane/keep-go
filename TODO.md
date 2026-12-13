@@ -101,6 +101,14 @@ are at the end of this file.
 
 **M4 done when:** the M3 checks pass and the README documents `vocabularies`.
 
+## Housekeeping
+
+- [ ] **Format** `gofmt` the files that were unformatted before M3
+  - Why: `gofmt -l` flags `cmd/cmd_test.go` (no newline at end of file), `internal/hashing/hashing.go`, `internal/hashing/hashing_test.go` and `internal/lint/lint_test.go` (struct field alignment). CI does not run gofmt, so the drift is not caught.
+  - Acceptance: `gofmt -l .` prints nothing. The change is formatting only, with no edits to logic or tests.
+  - Test: `gofmt -l .` is empty.
+  - Note: CI does not run gofmt. Adding a gofmt check to CI is a separate decision, not part of this item.
+
 ## Decisions
 
 - **Whitelisting:** gitignore negation in `.keepignore` (F2).
