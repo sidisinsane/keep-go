@@ -13,13 +13,13 @@ are at the end of this file.
 
 ## M1. Config and extension loading
 
-- [ ] **Fix 5** `config.Load` returns errors instead of calling `os.Exit`
+- [x] **Fix 5** `config.Load` returns errors instead of calling `os.Exit`
   - Why: library code that exits can't be tested, and `cmd` already handles errors.
-  - Acceptance: no `os.Exit` under `internal/`; `cmd` prints the error and exits.
+  - Acceptance: no `os.Exit` under `internal/`, except in a `//go:build ignore` generator, where a nonzero exit fails `go generate`; `cmd` prints the error and exits.
   - Test: a missing file, malformed YAML and a schema violation each return an error.
 - [ ] **F3** extensions defined as files
   - Why: extensions shouldn't bloat `keep.yml`, and built-ins shouldn't be hard-coded.
-  - Acceptance: `keep.yml` accepts relative paths and `keep:<name>` references; remote URLs are rejected; `genealogy` and `experiment` ship as files; no built-in name is hard-coded in `validate.go`; the duplicate in `keep.defaults.json` is removed.
+  - Acceptance: `keep.yml` accepts relative paths and `keep:<name>` references; remote URLs are rejected; `genealogy` and `experiment` ship as files; no built-in name is hard-coded in `validate.go`; the duplicate in `keep.defaults.json` is removed; a malformed extension file returns an error and never panics.
   - Test: one case per reference kind, one rejected URL, one override by copy.
 - [ ] **F9** `extensions` field in frontmatter
   - Why: the document says which extensions it conforms to, and the names come from `keep.yml`.
@@ -114,6 +114,7 @@ are at the end of this file.
 - **Schema version:** `0.2.0` for M1 to M3.
 - **Paths in outputs:** workspace-relative, with duplicate slugs as a load error (F11).
 - **Authoring copy of the config schema:** generated from the installed app's schema (F10, Fix 6).
+- **Panics:** embedded schema initialisation may panic, since a failure is a build defect. Runtime input (workspace config and extension files) must return errors (Fix 5, F3).
 
 - **Default `.keepignore`:** shipped by `keep init` (F12) with `.agents/` and `**/SKILL.md`. Keep-go's only built-in exclusion stays `.keep/`.
 - **Workspace scaffold:** `keep init` writes a minimal `keep.yml`. It never copies `keep.defaults.json`, because that file holds the built-in defaults, including extensions a new project shouldn't have.
