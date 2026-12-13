@@ -79,7 +79,7 @@ are at the end of this file.
 - [x] **Fix 2** corrupt state is an error
   - Why: a corrupt `state.json` currently resets every staleness clock without a word.
   - Acceptance: `state.Load` returns an error on a corrupt file; a missing file is a normal first run.
-- [ ] **Fix 3** state kept for invalid documents
+- [x] **Fix 3** state kept for invalid documents
   - Why: a document that is fixed later currently loses its modification history.
   - Acceptance: a document still on disk but currently invalid keeps its state entry.
 - [ ] **Schema version** bumped to `0.2.0`
