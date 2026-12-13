@@ -17,7 +17,6 @@ type ExtensionField struct {
 
 // Extension describes a user-defined extension declaration.
 type Extension struct {
-	AppliesWhen        map[string]string
 	AdditionalRequired []string
 	Fields             map[string]ExtensionField
 }

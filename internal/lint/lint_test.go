@@ -90,7 +90,6 @@ func makeLintConfig() *config.Config {
 		},
 		Extensions: map[string]config.Extension{
 			"genealogy": {
-				AppliesWhen:        map[string]string{"kind": "person"},
 				AdditionalRequired: []string{"birth_date", "family_name"},
 				Fields: map[string]config.ExtensionField{
 					"birth_date":  {Type: "isodate"},

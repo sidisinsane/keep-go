@@ -188,9 +188,6 @@ func TestExtensionKeepReferenceLoadsBuiltIn(t *testing.T) {
 	if !ok {
 		t.Fatal("genealogy extension missing")
 	}
-	if ext.AppliesWhen["kind"] != "person" {
-		t.Errorf("applies_when kind = %q, want person", ext.AppliesWhen["kind"])
-	}
 	if !contains(ext.AdditionalRequired, "birth_date") {
 		t.Errorf("additional_required = %v, want birth_date", ext.AdditionalRequired)
 	}
@@ -199,7 +196,7 @@ func TestExtensionKeepReferenceLoadsBuiltIn(t *testing.T) {
 func TestExtensionRelativePathLoads(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
 		"keep.yml":            "schema_version: \"0.1.0\"\nextensions:\n  mine: ./extensions/mine.yml\n",
-		"extensions/mine.yml": "applies_when:\n  kind: recipe\nadditional_required: [serves]\nfields:\n  serves:\n    type: string\n",
+		"extensions/mine.yml": "additional_required: [serves]\nfields:\n  serves:\n    type: string\n",
 	})
 	cfg, err := Load(dir)
 	if err != nil {
@@ -217,7 +214,7 @@ func TestExtensionRelativePathLoads(t *testing.T) {
 func TestExtensionOverrideByCopyWins(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
 		"keep.yml":                 "schema_version: \"0.1.0\"\nextensions:\n  genealogy: ./extensions/genealogy.yml\n",
-		"extensions/genealogy.yml": "applies_when:\n  kind: person\nadditional_required: [birth_date, family_name, nickname]\nfields:\n  birth_date:\n    type: isodate\n  family_name:\n    type: string\n  nickname:\n    type: string\n",
+		"extensions/genealogy.yml": "additional_required: [birth_date, family_name, nickname]\nfields:\n  birth_date:\n    type: isodate\n  family_name:\n    type: string\n  nickname:\n    type: string\n",
 	})
 	cfg, err := Load(dir)
 	if err != nil {
@@ -348,7 +345,7 @@ func TestIndexPathRejectsEscapesAndReservedFiles(t *testing.T) {
 func TestExtensionKeepFlag(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
 		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
-		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string, x-keep: true}\n  other: {type: string}\n",
+		"extensions/ext.yml": "fields:\n  code: {type: string, x-keep: true}\n  other: {type: string}\n",
 	})
 	cfg, err := Load(dir)
 	if err != nil {
@@ -366,9 +363,20 @@ func TestExtensionKeepFlag(t *testing.T) {
 func TestExtensionKeepMustBeBoolean(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
 		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
-		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string, x-keep: \"yes\"}\n",
+		"extensions/ext.yml": "fields:\n  code: {type: string, x-keep: \"yes\"}\n",
 	})
 	if _, err := Load(dir); err == nil {
 		t.Fatal("Load with non-boolean x-keep: want error, got nil")
+	}
+}
+
+func TestExtensionAppliesWhenIsLoadError(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":           "schema_version: \"0.2.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
+		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string}\n",
+	})
+	_, err := Load(dir)
+	if err == nil || !strings.Contains(err.Error(), "applies_when") {
+		t.Fatalf("Load with applies_when: err = %v, want an error naming applies_when", err)
 	}
 }

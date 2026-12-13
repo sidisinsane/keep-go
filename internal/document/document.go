@@ -86,13 +86,9 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	// Schema validation
 	violations := schema.ValidateDocument(fm)
 
-	kind := ""
-	if k, ok := fm["kind"].(string); ok {
-		kind = k
-	}
 	var warnings []string
 	if cfg != nil {
-		extViolations, extWarnings := checkExtensions(fm, kind, stringVal(fm, "status"), cfg)
+		extViolations, extWarnings := checkExtensions(fm, stringVal(fm, "status"), cfg)
 		violations = append(violations, extViolations...)
 		warnings = extWarnings
 	}

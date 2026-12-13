@@ -70,7 +70,7 @@ func Update(current *State, results []document.ParseResult, cfg *config.Config) 
 			continue
 		}
 		d := r.Document
-		extFields := fieldsForKind(d.Kind, cfg.Extensions)
+		extFields := listedFields(d, cfg)
 		cHash := hashing.ContentHash(d)
 		mHash := hashing.MeaningfulHash(d, extFields)
 
@@ -131,13 +131,15 @@ func now() string {
 	return time.Now().UTC().Format(time.RFC3339Nano)
 }
 
-func fieldsForKind(kind string, extensions map[string]config.Extension) []string {
+func listedFields(d *document.Document, cfg *config.Config) []string {
 	var result []string
-	for _, ext := range extensions {
-		if ext.AppliesWhen["kind"] == kind {
-			for name := range ext.Fields {
-				result = append(result, name)
-			}
+	for _, name := range d.Extensions {
+		ext, ok := cfg.Extensions[name]
+		if !ok {
+			continue
+		}
+		for field := range ext.Fields {
+			result = append(result, field)
 		}
 	}
 	return result

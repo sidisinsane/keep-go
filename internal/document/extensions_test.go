@@ -10,12 +10,12 @@ import (
 )
 
 // extensionFixtures is a workspace with two recipe extensions that disagree
-// on a field, and one extension file with no applies_when.
+// on a field, and one extension file with no kind rule.
 var extensionFixtures = map[string]string{
 	"keep.yml":              "schema_version: \"0.1.0\"\nextensions:\n  recipe: ./extensions/recipe.yml\n  rival: ./extensions/rival.yml\n  broken: ./extensions/broken.yml\n",
-	"extensions/recipe.yml": "applies_when: {kind: recipe}\nadditional_required: [source]\nfields:\n  source: {type: string}\n",
-	"extensions/rival.yml":  "applies_when: {kind: recipe}\nadditional_required: []\nfields:\n  source: {type: isodate}\n",
-	"extensions/broken.yml": "additional_required: [x]\nfields:\n  x: {type: string}\n",
+	"extensions/recipe.yml": "additional_required: [source]\nfields:\n  source: {type: string}\n",
+	"extensions/rival.yml":  "additional_required: []\nfields:\n  source: {type: isodate}\n",
+	"extensions/broken.yml": "additional_required: [x]\nfields:\n  x: {type: integer}\n",
 }
 
 // docFrontmatter returns a document with the given kind and status, plus extra lines.
@@ -120,19 +120,43 @@ func TestExtensionWithoutValidSchemaIsError(t *testing.T) {
 	}
 }
 
-func TestExtensionKindMismatchIsWarning(t *testing.T) {
-	r := parseWithFixtures(t, docFrontmatter("recipe", "draft", "extensions: [genealogy]"))
-	if !anyContains(r.Warnings, "genealogy") {
-		t.Errorf("Warnings = %v, want a kind mismatch warning for genealogy", r.Warnings)
+func TestUnlistedBuiltinFieldIsWarning(t *testing.T) {
+	r := parseWithFixtures(t, docFrontmatter("person", "draft", "birth_date: 1900-01-01"))
+	if !anyContains(r.Warnings, "birth_date") {
+		t.Errorf("Warnings = %v, want a warning for birth_date from an unlisted extension", r.Warnings)
 	}
 }
 
-func TestBuiltinNotListedIsWarning(t *testing.T) {
-	r := parseWithFixtures(t, docFrontmatter("person", "draft"))
-	if !anyContains(r.Warnings, "genealogy") {
-		t.Errorf("Warnings = %v, want a warning that genealogy is not listed", r.Warnings)
+func TestKindDoesNotActivateExtension(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nextensions:\n  recipe: ./extensions/recipe.yml\n",
+		"extensions/recipe.yml": "additional_required: [source]\nfields:\n  source: {type: string}\n",
 	}
-	if anyContains(r.SchemaViolations, "birth_date") {
-		t.Errorf("SchemaViolations = %v, want no genealogy checks for an unlisted extension", r.SchemaViolations)
+	for name, content := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatalf("Load config: %v", err)
+	}
+	path := filepath.Join(dir, "doc.md")
+	if err := os.WriteFile(path, []byte("---\n"+docFrontmatter("recipe", "draft")+"\n---\n\nbody\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Parse(path, cfg)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	for _, msg := range append(result.Warnings, result.SchemaViolations...) {
+		if strings.Contains(msg, "recipe") || strings.Contains(msg, "source") {
+			t.Errorf("kind alone activated the extension: %q", msg)
+		}
 	}
 }

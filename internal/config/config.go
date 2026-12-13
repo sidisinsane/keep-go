@@ -56,7 +56,6 @@ type ExtensionField struct {
 
 // Extension describes an extension declaration.
 type Extension struct {
-	AppliesWhen        map[string]string
 	AdditionalRequired []string
 	Fields             map[string]ExtensionField
 }
@@ -264,14 +263,11 @@ func indexPath(root, ref string) (string, error) {
 // boolean; any other value is an error.
 func buildExtension(raw map[string]any) (Extension, error) {
 	ext := Extension{
-		AppliesWhen:        map[string]string{},
 		AdditionalRequired: stringSliceValue(raw, "additional_required"),
 		Fields:             map[string]ExtensionField{},
 	}
-	if aw, ok := raw["applies_when"].(map[string]any); ok {
-		for k, v := range aw {
-			ext.AppliesWhen[k] = fmt.Sprintf("%v", v)
-		}
+	if _, present := raw["applies_when"]; present {
+		return Extension{}, fmt.Errorf("applies_when is no longer supported: remove it. Extensions are activated only by the extensions field of a document")
 	}
 	if f, ok := raw["fields"].(map[string]any); ok {
 		for k, v := range f {

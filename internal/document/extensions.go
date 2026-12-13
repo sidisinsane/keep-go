@@ -12,7 +12,7 @@ import (
 // checkExtensions applies a document's extensions field to the workspace's
 // extension definitions. It returns violations, which fail lint, and warnings,
 // which do not.
-func checkExtensions(fm map[string]any, kind, status string, cfg *config.Config) (violations, warnings []string) {
+func checkExtensions(fm map[string]any, status string, cfg *config.Config) (violations, warnings []string) {
 	names, ok := stringList(fm["extensions"])
 	if !ok {
 		return []string{"extensions: must be a list of extension names"}, nil
@@ -36,9 +36,6 @@ func checkExtensions(fm map[string]any, kind, status string, cfg *config.Config)
 		if problem := definitionProblem(ext); problem != "" {
 			violations = append(violations, fmt.Sprintf("extension %q: %s", name, problem))
 			continue
-		}
-		if ext.AppliesWhen["kind"] != kind {
-			warnings = append(warnings, fmt.Sprintf("extension %q applies to kind %q, but this document is kind %q", name, ext.AppliesWhen["kind"], kind))
 		}
 		listed[name] = ext
 		order = append(order, name)
@@ -78,16 +75,13 @@ func checkExtensions(fm map[string]any, kind, status string, cfg *config.Config)
 		}
 	}
 
-	// Fields that belong to an extension the document doesn't list, and
-	// built-or-user extensions that match the kind but aren't listed.
+	// Fields that belong to an extension the document doesn't list. Kind plays
+	// no part: only the extensions field activates an extension.
 	for _, name := range slices.Sorted(maps.Keys(cfg.Extensions)) {
 		if seen[name] {
 			continue
 		}
 		ext := cfg.Extensions[name]
-		if ext.AppliesWhen["kind"] == kind {
-			warnings = append(warnings, fmt.Sprintf("kind %q has extension %q available; list it in extensions to check its fields", kind, name))
-		}
 		for fieldName := range ext.Fields {
 			if _, ok := fm[fieldName]; ok {
 				warnings = append(warnings, fmt.Sprintf("field %q belongs to extension %q, which this document does not list", fieldName, name))
@@ -110,9 +104,6 @@ func checkExtensions(fm map[string]any, kind, status string, cfg *config.Config)
 // definitionProblem reports why an extension definition can't be used, or
 // returns an empty string when it is usable.
 func definitionProblem(ext config.Extension) string {
-	if ext.AppliesWhen["kind"] == "" {
-		return "applies_when must name a kind"
-	}
 	for fieldName, field := range ext.Fields {
 		if field.Type != "string" && field.Type != "isodate" {
 			return fmt.Sprintf("field %q has unsupported type %q", fieldName, field.Type)
