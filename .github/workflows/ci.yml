@@ -44,5 +44,8 @@ jobs:
       - name: Verify go mod tidy
         run: go mod tidy && git diff --exit-code go.mod go.sum
 
+      - name: Verify embedded schemas match schema/
+        run: go generate ./internal/schema && git diff --exit-code -- internal/schema/
+
       - name: Run tests
         run: go test ./...
