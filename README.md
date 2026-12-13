@@ -289,6 +289,17 @@ fields:
   servings:  { type: string }
 ```
 
+A field can be marked `x-keep: true`. Such a field is shown in the outputs of
+every document that lists the extension: as a column in `index.md`, and under
+`fields` in the document's node in `graph.json`. Unmarked fields are checked
+during lint only. The value must be `true` or `false`; anything else is an error.
+
+```yaml
+fields:
+  source: { type: string, x-keep: true }
+  prep_time: { type: string }
+```
+
 Remote URLs and paths outside the workspace are rejected. To change a built-in,
 copy it into the workspace and point the reference at the copy. The built-ins
 are `genealogy` (for `kind: person`) and `experiment` (for `kind: experiment`).

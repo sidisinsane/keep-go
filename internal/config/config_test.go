@@ -344,3 +344,31 @@ func TestIndexPathRejectsEscapesAndReservedFiles(t *testing.T) {
 		})
 	}
 }
+
+func TestExtensionKeepFlag(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
+		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string, x-keep: true}\n  other: {type: string}\n",
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	fields := cfg.Extensions["ext"].Fields
+	if !fields["code"].Keep {
+		t.Error("code: Keep = false, want true")
+	}
+	if fields["other"].Keep {
+		t.Error("other: Keep = true, want false (no x-keep flag)")
+	}
+}
+
+func TestExtensionKeepMustBeBoolean(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
+		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string, x-keep: \"yes\"}\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with non-boolean x-keep: want error, got nil")
+	}
+}

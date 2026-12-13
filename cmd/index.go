@@ -18,7 +18,7 @@ func runIndex(ws string) error {
 	if err != nil {
 		return err
 	}
-	rows := index.Build(results)
+	rows := index.Build(results, cfg)
 	if err := index.Write(rows, cfg.IndexPath); err != nil {
 		return err
 	}

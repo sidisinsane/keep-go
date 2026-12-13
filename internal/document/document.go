@@ -32,6 +32,7 @@ type Document struct {
 	Private     bool
 	Summary     string
 	Relations   []Relation
+	Extensions  []string // names listed in the frontmatter extensions field
 	Extra       map[string]any
 	SourcePath  string // absolute path on disk
 	Path        string // workspace-relative path with forward slashes; empty when no workspace is known
@@ -238,6 +239,9 @@ func buildDocument(fm map[string]any, path string) *Document {
 
 	if p, ok := fm["private"].(bool); ok {
 		doc.Private = p
+	}
+	if names, ok := stringList(fm["extensions"]); ok {
+		doc.Extensions = names
 	}
 	if t, ok := fm["tags"].([]any); ok {
 		for _, v := range t {

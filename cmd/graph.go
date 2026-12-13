@@ -18,7 +18,7 @@ func runGraph(ws string) error {
 	if err != nil {
 		return err
 	}
-	g := graph.Build(results)
+	g := graph.Build(results, cfg)
 	if err := graph.Write(g, cfg.GraphPath); err != nil {
 		return err
 	}
