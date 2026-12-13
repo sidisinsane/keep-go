@@ -6,7 +6,7 @@ are at the end of this file.
 
 ## Quick win (before M1)
 
-- [ ] **Fix 7** `sed -i ''` portability in `scripts/generate-schema-docs.sh`
+- [x] **Fix 7** `sed -i ''` portability in `scripts/generate-schema-docs.sh`
   - Why: BSD-only syntax fails under GNU sed.
   - Acceptance: the script writes to a temporary file and moves it back; it runs on GNU sed here.
   - Note: the owner verifies macOS (`/bin/bash` 3.2, Homebrew bash, bash and zsh).

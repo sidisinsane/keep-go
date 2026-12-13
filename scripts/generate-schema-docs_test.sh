@@ -45,7 +45,7 @@ for doc in "$WORK"/docs/*.md; do
     fi
 done
 
-if [ "$(find "$WORK/docs" -name '*.tmp*' | wc -l)" -ne 0 ]; then
+if [ "$(find "$WORK/docs" -type f ! -name '*.md' | wc -l)" -ne 0 ]; then
     echo "FAIL: temporary files left behind"
     fail=1
 fi

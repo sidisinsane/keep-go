@@ -24,7 +24,9 @@ for schema in "$SCHEMA_DIR"/keep-*.schema.json; do
     echo "Generating $output..."
     yadox generate --schemas "$schema" -o "$output" -w
 
-    sed -i '' 's/<nil>/null/g' "$output"
+    tmp="$(mktemp "$output.XXXXXX")"
+    sed 's/<nil>/null/g' "$output" > "$tmp"
+    mv "$tmp" "$output"
 done
 
 echo "Done."
