@@ -28,7 +28,7 @@ are at the end of this file.
 - [x] **F10** `keep schema <name>` prints an embedded schema
   - Why: tooling copies schemas from the installed app, which is the single source of truth.
   - Acceptance: `config`, `document`, `person` and `experiment` each print their schema; an unknown name exits non-zero.
-- [ ] **Fix 6** schema drift check
+- [x] **Fix 6** schema drift check
   - Why: the embedded copies are regenerated only at release time, so they can drift.
   - Acceptance: CI runs `go generate ./internal/schema` and fails on any diff under `internal/schema/`.
 
