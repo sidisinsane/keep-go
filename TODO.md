@@ -58,7 +58,7 @@ are at the end of this file.
   - Why: a new project should start with a valid `keep.yml` and the default `.keepignore`. The workspace config is minimal, because the built-in defaults stay in the binary and are never copied.
   - Acceptance: writes `keep.yml` containing only `schema_version`, with the value read from the embedded config schema (F10), not hard-coded. Writes `.keepignore` containing exactly these lines: a comment `# Tooling, not wiki content`, then `.agents/` and `**/SKILL.md`. It refuses to overwrite an existing file and names that file in the error. It creates no vocabulary and no documents.
   - Test: an empty directory gets both files; a directory with an existing `keep.yml` aborts and writes nothing.
-- [ ] **F11** document paths and duplicate slugs (loader part)
+- [x] **F11** document paths and duplicate slugs (loader part)
   - Why: a slug can't give a path, so an LLM that finds a document can't open it.
   - Acceptance: each loaded document carries its workspace-relative path, with forward slashes; two documents with one slug are a load error.
 - [ ] **Fix 4** unparsed files reported

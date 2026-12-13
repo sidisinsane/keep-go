@@ -94,6 +94,20 @@ func Scan(cfg *config.Config) (ScanResult, error) {
 		out.Results = append(out.Results, result)
 	}
 
+	// A slug names one document. Two documents with one slug can't be
+	// linked or looked up, so the load fails.
+	bySlug := map[string]string{}
+	for _, r := range out.Results {
+		slug := r.Document.Slug
+		if slug == "" {
+			continue
+		}
+		if first, ok := bySlug[slug]; ok {
+			return out, fmt.Errorf("duplicate slug %q in %s and %s", slug, first, r.Document.Path)
+		}
+		bySlug[slug] = r.Document.Path
+	}
+
 	return out, nil
 }
 
