@@ -17,12 +17,14 @@ func runLint(ws string) error {
 	if err != nil {
 		return err
 	}
-	results, err := workspace.Load(cfg)
+	scan, err := workspace.Scan(cfg)
 	if err != nil {
 		return err
 	}
 	s := state.Load(cfg.StatePath)
-	report := lint.Run(results, s, cfg)
+	report := lint.Run(scan.Results, s, cfg)
+	report.Summary.Ignored = scan.Ignored
+	report.IgnoreWarnings = scan.Warnings
 	lintPath := filepath.Join(cfg.KeepDir, "lint.json")
 	if err := lint.Write(report, lintPath); err != nil {
 		return err
@@ -32,8 +34,11 @@ func runLint(ws string) error {
 	if !report.Clean() {
 		status = "✗ violations found"
 	}
-	fmt.Printf("lint: %s — %d document(s), %d hard violation(s), %d warning(s), %d injected\n",
-		status, report.Summary.Total, report.Summary.HardViolations, report.Summary.Warnings, report.Summary.Injected)
+	fmt.Printf("lint: %s — %d document(s), %d hard violation(s), %d warning(s), %d injected, %d ignored\n",
+		status, report.Summary.Total, report.Summary.HardViolations, report.Summary.Warnings, report.Summary.Injected, report.Summary.Ignored)
+	for _, w := range report.IgnoreWarnings {
+		fmt.Printf("  ⚠ .keepignore %s\n", w)
+	}
 
 	var slugs []string
 	for slug := range report.Documents {

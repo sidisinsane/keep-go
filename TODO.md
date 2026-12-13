@@ -36,7 +36,7 @@ are at the end of this file.
 
 ## M2. Scanning and document model
 
-- [ ] **F1** `.keepignore` (gitignore subset)
+- [x] **F1** `.keepignore` (gitignore subset)
   - Why: scan exclusions belong next to the workspace, in a format people know.
   - Acceptance: supports comments, globs, trailing `/`, `!` negation and anchoring; root-level only; the `.keep/` rule is evaluated first and is the only hard-coded exclusion; unsupported syntax produces a warning; the lint summary counts ignored files.
   - Test: conformance cases checked against `git check-ignore`.
