@@ -27,7 +27,10 @@ func makeDocResult(slug, status string, relations []document.Relation) document.
 }
 
 func TestLoadMissing(t *testing.T) {
-	s := Load("/nonexistent/state.json")
+	s, err := Load("/nonexistent/state.json")
+	if err != nil {
+		t.Fatalf("missing state file is a first run, not an error: %v", err)
+	}
 	if s.SchemaVersion != SchemaVersion {
 		t.Errorf("schema_version = %d, want %d", s.SchemaVersion, SchemaVersion)
 	}
@@ -45,12 +48,8 @@ func TestLoadCorrupt(t *testing.T) {
 	if err := os.WriteFile(path, []byte("not json"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	s := Load(path)
-	if s.SchemaVersion != SchemaVersion {
-		t.Errorf("schema_version = %d, want %d", s.SchemaVersion, SchemaVersion)
-	}
-	if len(s.Documents) != 0 {
-		t.Errorf("documents = %d, want 0", len(s.Documents))
+	if _, err := Load(path); err == nil {
+		t.Fatal("corrupt state file: want error, got nil")
 	}
 }
 
@@ -79,7 +78,7 @@ func TestUpdateSeedsFromMtime(t *testing.T) {
 			Extra:       map[string]any{},
 		},
 	}
-	current := Load("")
+	current := loadEmptyState(t)
 	updated := Update(current, []document.ParseResult{result}, cfg)
 	if len(updated.Documents) != 1 {
 		t.Fatalf("documents = %d, want 1", len(updated.Documents))
@@ -107,7 +106,7 @@ func TestUpdateUnchanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	// First run to get real hashes
-	current := Load("")
+	current := loadEmptyState(t)
 	first := Update(current, []document.ParseResult{result}, cfg)
 	// Second run with identical document
 	second := Update(first, []document.ParseResult{result}, cfg)
@@ -151,7 +150,7 @@ func TestUpdateCosmeticChange(t *testing.T) {
 			Extra:       map[string]any{},
 		},
 	}
-	current := Load("")
+	current := loadEmptyState(t)
 	first := Update(current, []document.ParseResult{result1}, cfg)
 
 	// Cosmetic change: summary only
@@ -200,7 +199,7 @@ func TestUpdateMeaningfulChange(t *testing.T) {
 			Extra:       map[string]any{},
 		},
 	}
-	current := Load("")
+	current := loadEmptyState(t)
 	first := Update(current, []document.ParseResult{result1}, cfg)
 
 	// Meaningful change: status
@@ -236,7 +235,7 @@ func TestUpdateOnlyProcessesValidDocuments(t *testing.T) {
 		makeDocResult("valid", "draft", nil),
 		{Document: &document.Document{Slug: "invalid", Title: "Invalid", Kind: "recipe", Status: "draft", DateCreated: "2026-01-01", Tags: []string{}, SourcePath: "/tmp/invalid.md", Extra: map[string]any{}}, SchemaViolations: []string{"missing field"}},
 	}
-	current := Load("")
+	current := loadEmptyState(t)
 	updated := Update(current, results, cfg)
 	if _, ok := updated.Documents["valid"]; !ok {
 		t.Error("valid document missing from state")
@@ -289,7 +288,7 @@ func TestWriteRoundTrip(t *testing.T) {
 	if err := Write(s, path); err != nil {
 		t.Fatalf("Write: %v", err)
 	}
-	loaded := Load(path)
+	loaded := mustLoad(t, path)
 	if loaded.SchemaVersion != s.SchemaVersion {
 		t.Errorf("schema_version = %d, want %d", loaded.SchemaVersion, s.SchemaVersion)
 	}
@@ -309,4 +308,20 @@ func TestUpdateRecordsPath(t *testing.T) {
 	if got := s.Documents["ragu"].Path; got != "recipes/ragu.md" {
 		t.Errorf("state path = %q, want recipes/ragu.md", got)
 	}
+}
+
+// loadEmptyState returns the state of a workspace with no state file yet.
+func loadEmptyState(t *testing.T) *State {
+	t.Helper()
+	return mustLoad(t, "")
+}
+
+// mustLoad loads the state at path and fails the test on error.
+func mustLoad(t *testing.T, path string) *State {
+	t.Helper()
+	s, err := Load(path)
+	if err != nil {
+		t.Fatalf("Load %q: %v", path, err)
+	}
+	return s
 }

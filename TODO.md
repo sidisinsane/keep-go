@@ -76,7 +76,7 @@ are at the end of this file.
   - Acceptance: an `x-keep` flag on an extension field makes it an index column and a `graph.json` node attribute; unflagged fields appear only in validation.
 - [x] **F4** banner text in the index
   - Acceptance: `index.go` takes the banner text from config; `index.md` keeps its HTML comment header and has no frontmatter.
-- [ ] **Fix 2** corrupt state is an error
+- [x] **Fix 2** corrupt state is an error
   - Why: a corrupt `state.json` currently resets every staleness clock without a word.
   - Acceptance: `state.Load` returns an error on a corrupt file; a missing file is a normal first run.
 - [ ] **Fix 3** state kept for invalid documents

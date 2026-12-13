@@ -3,6 +3,9 @@ package state
 
 import (
 	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"time"
@@ -31,20 +34,26 @@ type State struct {
 	Documents     map[string]DocumentState `json:"documents"`
 }
 
-// Load reads state from disk, returning an empty state on any error.
-func Load(path string) *State {
+// Load reads state from disk. A missing file is a first run and gives an empty
+// state. A file that cannot be read or parsed is an error, so a corrupt state
+// never resets the staleness clocks without a word.
+func Load(path string) (*State, error) {
+	empty := func() *State { return &State{SchemaVersion: SchemaVersion, Documents: map[string]DocumentState{}} }
 	data, err := os.ReadFile(path)
+	if errors.Is(err, fs.ErrNotExist) {
+		return empty(), nil
+	}
 	if err != nil {
-		return &State{SchemaVersion: SchemaVersion, Documents: map[string]DocumentState{}}
+		return nil, err
 	}
 	var s State
 	if err := json.Unmarshal(data, &s); err != nil {
-		return &State{SchemaVersion: SchemaVersion, Documents: map[string]DocumentState{}}
+		return nil, fmt.Errorf("%s: corrupt state file, delete it to start over: %w", path, err)
 	}
 	if s.Documents == nil {
 		s.Documents = map[string]DocumentState{}
 	}
-	return &s
+	return &s, nil
 }
 
 // Update recomputes state from the current document set.
