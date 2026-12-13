@@ -4,6 +4,7 @@ package document
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -32,7 +33,8 @@ type Document struct {
 	Summary     string
 	Relations   []Relation
 	Extra       map[string]any
-	SourcePath  string
+	SourcePath  string // absolute path on disk
+	Path        string // workspace-relative path with forward slashes; empty when no workspace is known
 }
 
 // ParseResult carries the document, its schema violations (which fail lint),
@@ -92,6 +94,11 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	}
 
 	doc := buildDocument(fm, path)
+	if cfg != nil {
+		if rel, err := filepath.Rel(cfg.WorkspaceRoot, path); err == nil {
+			doc.Path = filepath.ToSlash(rel)
+		}
+	}
 	return ParseResult{Document: doc, SchemaViolations: violations, Warnings: warnings}, nil
 }
 
