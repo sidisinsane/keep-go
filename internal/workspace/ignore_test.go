@@ -8,8 +8,6 @@ import (
 	"github.com/sidisinsane/keep-go/internal/config"
 )
 
-const validDocFM = "---\nslug: %s\ntitle: T\nkind: recipe\nstatus: draft\ndate_created: 2026-01-01\ntags: []\n---\n"
-
 // writeWorkspaceFiles creates a workspace with a minimal keep.yml and the given files.
 func writeWorkspaceFiles(t *testing.T, files map[string]string) string {
 	t.Helper()
@@ -25,14 +23,6 @@ func writeWorkspaceFiles(t *testing.T, files map[string]string) string {
 		}
 	}
 	return dir
-}
-
-func slugsOf(results []string) map[string]bool {
-	m := map[string]bool{}
-	for _, s := range results {
-		m[s] = true
-	}
-	return m
 }
 
 func TestLoadHonoursRootKeepignore(t *testing.T) {

@@ -38,13 +38,15 @@ type LintSummary struct {
 	HardViolations int `json:"hard_violations"`
 	Warnings       int `json:"warnings"`
 	Injected       int `json:"injected"`
+	Ignored        int `json:"ignored"`
 }
 
 // LintReport is the full lint output.
 type LintReport struct {
-	GeneratedAt string                    `json:"generated_at"`
-	Summary     LintSummary               `json:"summary"`
-	Documents   map[string]DocumentReport `json:"documents"`
+	GeneratedAt    string                    `json:"generated_at"`
+	Summary        LintSummary               `json:"summary"`
+	IgnoreWarnings []string                  `json:"ignore_warnings,omitempty"`
+	Documents      map[string]DocumentReport `json:"documents"`
 }
 
 // Clean returns true if there are no hard violations overall.
