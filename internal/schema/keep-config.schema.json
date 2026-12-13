@@ -108,63 +108,12 @@
     },
     "extensions": {
       "title": "Extensions",
-      "description": "User-defined extensions that add required fields to documents of a specific kind. Each key is the extension name. Built-in extensions (genealogy, experiment) are defined by the app and do not need to be declared here.",
+      "description": "Extensions that apply to documents, by name. Each value is a reference: 'keep:<name>' for a built-in extension, or a path relative to the workspace root to an extension file.",
       "type": "object",
       "additionalProperties": {
-        "title": "Extension Definition",
-        "description": "Defines additional required and optional fields for documents matching the applies_when predicate.",
-        "type": "object",
-        "required": ["applies_when", "additional_required", "fields"],
-        "properties": {
-          "applies_when": {
-            "title": "Applies When",
-            "description": "Predicate that determines which documents this extension applies to. Currently only kind-based matching is supported.",
-            "type": "object",
-            "required": ["kind"],
-            "properties": {
-              "kind": {
-                "title": "Kind",
-                "description": "The document kind this extension applies to, e.g. 'recipe' or 'person'.",
-                "type": "string"
-              }
-            }
-          },
-          "additional_required": {
-            "title": "Additional Required Fields",
-            "description": "Field names that are required for documents matching this extension. Missing fields produce a schema validation failure.",
-            "type": "array",
-            "items": {
-              "type": "string"
-            }
-          },
-          "fields": {
-            "title": "Field Definitions",
-            "description": "Definitions for all fields contributed by this extension, both required and optional. Each key is the field name.",
-            "type": "object",
-            "additionalProperties": {
-              "title": "Field Definition",
-              "description": "Type constraints for a single extension field.",
-              "type": "object",
-              "required": ["type"],
-              "properties": {
-                "type": {
-                  "title": "Field Type",
-                  "description": "The data type of this field. Supported values: 'string', 'isodate'. Use 'isodate' for ISO 8601 date strings (YYYY-MM-DD).",
-                  "type": "string",
-                  "enum": ["string", "isodate"]
-                },
-                "enum": {
-                  "title": "Allowed Values",
-                  "description": "If present, restricts the field value to one of these strings.",
-                  "type": "array",
-                  "items": {
-                    "type": "string"
-                  }
-                }
-              }
-            }
-          }
-        }
+        "title": "Extension Reference",
+        "description": "'keep:<name>' for a built-in extension, or a relative path to an extension file.",
+        "type": "string"
       }
     }
   }

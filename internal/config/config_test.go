@@ -84,7 +84,7 @@ func TestDeepMergeListsReplace(t *testing.T) {
 func TestDeepMergeMapsMerge(t *testing.T) {
 	base := map[string]any{
 		"staleness": map[string]any{
-			"draft": map[string]any{"days": 14},
+			"draft":  map[string]any{"days": 14},
 			"review": map[string]any{"days": 28},
 		},
 	}
@@ -157,4 +157,119 @@ func TestLoadSchemaViolationReturnsError(t *testing.T) {
 	if _, err := Load(dir); err == nil {
 		t.Fatal("Load with schema violation: want error, got nil")
 	}
+}
+
+// writeWorkspace creates a temporary workspace holding the given files,
+// keyed by path relative to the workspace root.
+func writeWorkspace(t *testing.T, files map[string]string) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, content := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return dir
+}
+
+func TestExtensionKeepReferenceLoadsBuiltIn(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  genealogy: keep:genealogy\n",
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	ext, ok := cfg.Extensions["genealogy"]
+	if !ok {
+		t.Fatal("genealogy extension missing")
+	}
+	if ext.AppliesWhen["kind"] != "person" {
+		t.Errorf("applies_when kind = %q, want person", ext.AppliesWhen["kind"])
+	}
+	if !contains(ext.AdditionalRequired, "birth_date") {
+		t.Errorf("additional_required = %v, want birth_date", ext.AdditionalRequired)
+	}
+}
+
+func TestExtensionRelativePathLoads(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":            "schema_version: \"0.1.0\"\nextensions:\n  mine: ./extensions/mine.yml\n",
+		"extensions/mine.yml": "applies_when:\n  kind: recipe\nadditional_required: [serves]\nfields:\n  serves:\n    type: string\n",
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	ext, ok := cfg.Extensions["mine"]
+	if !ok {
+		t.Fatal("mine extension missing")
+	}
+	if !contains(ext.AdditionalRequired, "serves") {
+		t.Errorf("additional_required = %v, want serves", ext.AdditionalRequired)
+	}
+}
+
+func TestExtensionOverrideByCopyWins(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":                 "schema_version: \"0.1.0\"\nextensions:\n  genealogy: ./extensions/genealogy.yml\n",
+		"extensions/genealogy.yml": "applies_when:\n  kind: person\nadditional_required: [birth_date, family_name, nickname]\nfields:\n  birth_date:\n    type: isodate\n  family_name:\n    type: string\n  nickname:\n    type: string\n",
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if !contains(cfg.Extensions["genealogy"].AdditionalRequired, "nickname") {
+		t.Errorf("copied genealogy not used: additional_required = %v", cfg.Extensions["genealogy"].AdditionalRequired)
+	}
+}
+
+func TestExtensionRemoteURLRejected(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  remote: https://example.com/ext.yml\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with remote URL: want error, got nil")
+	}
+}
+
+func TestExtensionUnknownBuiltInRejected(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  nope: keep:nope\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with unknown keep: name: want error, got nil")
+	}
+}
+
+func TestExtensionPathOutsideWorkspaceRejected(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  outside: ../outside.yml\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with path outside workspace: want error, got nil")
+	}
+}
+
+func TestExtensionMalformedFileReturnsError(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  bad: ./extensions/bad.yml\n",
+		"extensions/bad.yml": "applies_when: [unclosed\n",
+	})
+	if _, err := Load(dir); err == nil {
+		t.Fatal("Load with malformed extension file: want error, got nil")
+	}
+}
+
+func contains(list []string, want string) bool {
+	for _, s := range list {
+		if s == want {
+			return true
+		}
+	}
+	return false
 }

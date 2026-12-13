@@ -32,10 +32,8 @@ func initCompiledSchemas() {
 		compiler := jsonschema.NewCompiler()
 
 		schemas := map[string][]byte{
-			"config":     ConfigSchema,
-			"document":   DocumentSchema,
-			"person":     PersonSchema,
-			"experiment": ExperimentSchema,
+			"config":   ConfigSchema,
+			"document": DocumentSchema,
 		}
 
 		compiledSchemas = make(map[string]*jsonschema.Schema, len(schemas))
@@ -103,27 +101,19 @@ func validateExtension(fm map[string]any, kind string, extensions map[string]Ext
 		return nil
 	}
 
-	var schema *jsonschema.Schema
-	switch matchedName {
-	case "genealogy":
-		schema = compiledSchemas["person"]
-	case "experiment":
-		schema = compiledSchemas["experiment"]
-	default:
-		data := extensionSchemaBytes(matchedName, extensions[matchedName])
-		compiler := jsonschema.NewCompiler()
-		uri := "resource://extension-" + matchedName + ".json"
-		s, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
-		if err != nil {
-			return []string{fmt.Sprintf("extension schema unmarshal: %v", err)}
-		}
-		if err := compiler.AddResource(uri, s); err != nil {
-			return []string{fmt.Sprintf("extension schema add: %v", err)}
-		}
-		schema, err = compiler.Compile(uri)
-		if err != nil {
-			return []string{fmt.Sprintf("extension schema compile: %v", err)}
-		}
+	data := extensionSchemaBytes(matchedName, extensions[matchedName])
+	compiler := jsonschema.NewCompiler()
+	uri := "resource://extension-" + matchedName + ".json"
+	s, err := jsonschema.UnmarshalJSON(bytes.NewReader(data))
+	if err != nil {
+		return []string{fmt.Sprintf("extension schema unmarshal: %v", err)}
+	}
+	if err := compiler.AddResource(uri, s); err != nil {
+		return []string{fmt.Sprintf("extension schema add: %v", err)}
+	}
+	schema, err := compiler.Compile(uri)
+	if err != nil {
+		return []string{fmt.Sprintf("extension schema compile: %v", err)}
 	}
 
 	return validateAgainst(fm, schema)
@@ -135,14 +125,7 @@ func validateExtension(fm map[string]any, kind string, extensions map[string]Ext
 func ExtensionSchemaFor(kind string, extensions map[string]Extension) []byte {
 	for name, ext := range extensions {
 		if ext.AppliesWhen["kind"] == kind {
-			switch name {
-			case "genealogy":
-				return PersonSchema
-			case "experiment":
-				return ExperimentSchema
-			default:
-				return extensionSchemaBytes(name, ext)
-			}
+			return extensionSchemaBytes(name, ext)
 		}
 	}
 	return nil

@@ -179,19 +179,31 @@ completeness:
   required_relations: 1      # flag if document has no authored relations
 
 extensions:
-  recipe:
-    applies_when: { kind: recipe }
-    additional_required:
-      - source
-    fields:
-      source:    { type: string }
-      prep_time: { type: string }
-      servings:  { type: string }
+  recipe: ./extensions/recipe.yml   # a file relative to the workspace root
+  genealogy: keep:genealogy         # a built-in shipped with the app
 ```
 
+Each extension is a reference: `keep:<name>` for a built-in, or a path to an
+extension file inside the workspace. An extension file has the same shape as
+the example below:
+
+```yaml
+applies_when: { kind: recipe }
+additional_required:
+  - source
+fields:
+  source:    { type: string }
+  prep_time: { type: string }
+  servings:  { type: string }
+```
+
+Remote URLs and paths outside the workspace are rejected. To change a built-in,
+copy it into the workspace and point the reference at the copy. The built-ins
+`genealogy` (for `kind: person`) and `experiment` (for `kind: experiment`) are
+active by default.
+
 All keys except `schema_version` are optional — omitting a section uses the app
-defaults. Built-in extensions (`genealogy` for `kind: person`, `experiment` for
-`kind: experiment`) are defined by the app and do not need to be declared.
+defaults.
 
 See [docs/config-schema.md](docs/config-schema.md) for the full configuration reference.
 

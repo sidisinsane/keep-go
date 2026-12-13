@@ -17,7 +17,7 @@ are at the end of this file.
   - Why: library code that exits can't be tested, and `cmd` already handles errors.
   - Acceptance: no `os.Exit` under `internal/`, except in a `//go:build ignore` generator, where a nonzero exit fails `go generate`; `cmd` prints the error and exits.
   - Test: a missing file, malformed YAML and a schema violation each return an error.
-- [ ] **F3** extensions defined as files
+- [x] **F3** extensions defined as files
   - Why: extensions shouldn't bloat `keep.yml`, and built-ins shouldn't be hard-coded.
   - Acceptance: `keep.yml` accepts relative paths and `keep:<name>` references; remote URLs are rejected; `genealogy` and `experiment` ship as files; no built-in name is hard-coded in `validate.go`; the duplicate in `keep.defaults.json` is removed; a malformed extension file returns an error and never panics.
   - Test: one case per reference kind, one rejected URL, one override by copy.
