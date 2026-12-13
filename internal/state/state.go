@@ -17,6 +17,7 @@ const SchemaVersion = 1
 
 // DocumentState holds per-document state.
 type DocumentState struct {
+	Path                       string `json:"path"`
 	LastMeaningfulModification string `json:"last_meaningful_modification"`
 	ContentHash                string `json:"content_hash"`
 	MeaningfulHash             string `json:"meaningful_hash"`
@@ -64,35 +65,41 @@ func Update(current *State, results []document.ParseResult, cfg *config.Config) 
 		mHash := hashing.MeaningfulHash(d, extFields)
 
 		existing, ok := current.Documents[d.Slug]
-		if !ok {
+		var next DocumentState
+		switch {
+		case !ok:
 			info, err := os.Stat(d.SourcePath)
 			mtime := now()
 			if err == nil {
 				mtime = info.ModTime().UTC().Format(time.RFC3339Nano)
 			}
-			updated.Documents[d.Slug] = DocumentState{
+			next = DocumentState{
 				LastMeaningfulModification: mtime,
 				ContentHash:                cHash,
 				MeaningfulHash:             mHash,
 				StatusAtLastCheck:          d.Status,
 			}
-		} else if existing.ContentHash == cHash {
-			updated.Documents[d.Slug] = existing
-		} else if existing.MeaningfulHash == mHash {
-			updated.Documents[d.Slug] = DocumentState{
+		case existing.ContentHash == cHash:
+			next = existing
+		case existing.MeaningfulHash == mHash:
+			next = DocumentState{
 				LastMeaningfulModification: existing.LastMeaningfulModification,
 				ContentHash:                cHash,
 				MeaningfulHash:             mHash,
 				StatusAtLastCheck:          d.Status,
 			}
-		} else {
-			updated.Documents[d.Slug] = DocumentState{
+		default:
+			next = DocumentState{
 				LastMeaningfulModification: now(),
 				ContentHash:                cHash,
 				MeaningfulHash:             mHash,
 				StatusAtLastCheck:          d.Status,
 			}
 		}
+		// The path is always the current one, so an entry written before the
+		// path field existed, or a moved document, is corrected here.
+		next.Path = d.Path
+		updated.Documents[d.Slug] = next
 	}
 
 	return updated

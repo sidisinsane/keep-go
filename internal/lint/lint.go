@@ -18,6 +18,7 @@ import (
 
 // DocumentReport holds lint results for a single document.
 type DocumentReport struct {
+	Path             string   `json:"path"`
 	Status           string   `json:"status"`
 	SchemaViolations []string `json:"schema_violations,omitempty"`
 	HardViolations   []string `json:"hard_violations"`
@@ -136,6 +137,7 @@ func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *Li
 		r := byKey[key]
 		slug := r.Document.Slug
 		dr := DocumentReport{
+			Path:           r.Document.Path,
 			Status:         r.Document.Status,
 			HardViolations: []string{},
 			Warnings:       append([]string{}, r.Warnings...),

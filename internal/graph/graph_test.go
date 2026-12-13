@@ -172,3 +172,13 @@ func TestWriteOverwrites(t *testing.T) {
 		t.Error("file was not overwritten")
 	}
 }
+
+func TestBuildNodeCarriesPath(t *testing.T) {
+	results := []document.ParseResult{{Document: &document.Document{
+		Slug: "ragu", Path: "recipes/ragu.md", Title: "Ragù", Kind: "recipe", Status: "published",
+	}}}
+	g := Build(results)
+	if len(g.Nodes) != 1 || g.Nodes[0].Path != "recipes/ragu.md" {
+		t.Fatalf("nodes = %+v, want one node with Path recipes/ragu.md", g.Nodes)
+	}
+}

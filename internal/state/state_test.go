@@ -301,3 +301,12 @@ func TestWriteRoundTrip(t *testing.T) {
 		t.Errorf("content_hash = %s, want abc12345", ds.ContentHash)
 	}
 }
+func TestUpdateRecordsPath(t *testing.T) {
+	results := []document.ParseResult{{Document: &document.Document{
+		Slug: "ragu", Path: "recipes/ragu.md", Title: "Ragù", Kind: "recipe", Status: "published",
+	}}}
+	s := Update(&State{Documents: map[string]DocumentState{}}, results, &config.Config{})
+	if got := s.Documents["ragu"].Path; got != "recipes/ragu.md" {
+		t.Errorf("state path = %q, want recipes/ragu.md", got)
+	}
+}
