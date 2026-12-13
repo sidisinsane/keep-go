@@ -10,14 +10,14 @@
 
 
 
-## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-document.schema.json"></a>Keep Document
+## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-document.schema.json"></a>Keep Document
 
 Referenced by Schema ID: <a href="#"></a>
 
 | Key | Type | Description | Default | Examples | Extra |
 |-----|------|-------------|---------|----------|-------|
 | `date_created` | `string` | **ISO 8601 creation date in YYYY-MM-DD format.** |  |  |  |
-| `kind` | `string` | **Semantic document type, e.g. 'recipe', 'person', 'note', 'experiment'. Drives extension selection.** |  |  |  |
+| `kind` | `string` | **Document type, e.g. 'letter' or 'report'. Checked against the kind vocabulary when one is bound. It never selects an extension.** |  |  |  |
 | `private` | `boolean` | If true, the document is excluded from index.md and cannot be the target of relations from non-private documents. | `false` |  |  |
 | `relations[].auto_injected` | `boolean` | True when this relation was written by Keep rather than authored by a human or LLM. Never set this manually. | `false` |  |  |
 | `relations[].target` | `string` | Slug of the target document. Must resolve to an existing document in the workspace. |  |  |  |
