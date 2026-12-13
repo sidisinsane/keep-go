@@ -130,3 +130,27 @@ func TestUnsupportedSyntaxWarnsAndIsSkipped(t *testing.T) {
 		t.Error("supported lines after the bad one must still apply")
 	}
 }
+
+func TestExplainReportsDecidingLine(t *testing.T) {
+	m, _ := Parse("# comment\n*.md\n!keep.md\n")
+	d := m.Explain("keep.md", false)
+	if d.Ignored || d.Line != 3 || d.Text != "!keep.md" {
+		t.Errorf("Explain(keep.md) = %+v, want re-included by line 3 (!keep.md)", d)
+	}
+	d = m.Explain("a.md", false)
+	if !d.Ignored || d.Line != 2 {
+		t.Errorf("Explain(a.md) = %+v, want ignored by line 2", d)
+	}
+	d = m.Explain("x.txt", false)
+	if d.Ignored || d.Line != 0 {
+		t.Errorf("Explain(x.txt) = %+v, want no rule matched", d)
+	}
+}
+
+func TestExplainNamesTheAncestorThatDecided(t *testing.T) {
+	m, _ := Parse("drafts/\n!drafts/keep.md\n")
+	d := m.Explain("drafts/keep.md", false)
+	if !d.Ignored || d.Path != "drafts" || d.Line != 1 {
+		t.Errorf("Explain(drafts/keep.md) = %+v, want ignored through drafts (line 1)", d)
+	}
+}

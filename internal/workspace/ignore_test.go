@@ -101,3 +101,26 @@ func TestScanCountsIgnoredDocuments(t *testing.T) {
 		t.Errorf("Scan.Results = %d, want 1", len(s.Results))
 	}
 }
+
+func TestWhitelistRecipeScansOnlyDrafts(t *testing.T) {
+	doc := func(slug string) string {
+		return "---\nslug: " + slug + "\ntitle: T\nkind: recipe\nstatus: draft\ndate_created: 2026-01-01\ntags: []\n---\n"
+	}
+	dir := writeWorkspaceFiles(t, map[string]string{
+		".keepignore": "*\n!*/\n!drafts/**\n",
+		"drafts/a.md": doc("a"),
+		"other/b.md":  doc("b"),
+		"c.md":        doc("c"),
+	})
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	results, err := Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(results) != 1 || results[0].Document.Slug != "a" {
+		t.Errorf("Load returned %d documents, want only drafts/a.md", len(results))
+	}
+}

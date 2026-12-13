@@ -41,7 +41,7 @@ are at the end of this file.
   - Acceptance: supports comments, globs, trailing `/`, `!` negation and anchoring; root-level only; the `.keep/` rule is evaluated first and is the only hard-coded exclusion; unsupported syntax produces a warning; the lint summary counts ignored files.
   - Test: conformance cases checked against `git check-ignore`.
   - Fold-in: **Fix 1** (substring match on `.keep`) is replaced by the exact `.keep/` rule.
-- [ ] **F2** whitelisting via negation, plus `keep ignore check <path>`
+- [x] **F2** whitelisting via negation, plus `keep ignore check <path>`
   - Why: whitelisting uses negation in `.keepignore`, not a new `keep.yml` key.
   - Acceptance: the recipe `*`, `!*/`, `!drafts/**` scans only `drafts/`; the check command reports whether a path is scanned and which rule decided.
 - [ ] **F4** banner skipping
