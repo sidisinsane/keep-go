@@ -19,7 +19,7 @@ func runIndex(ws string) error {
 		return err
 	}
 	rows := index.Build(results, cfg)
-	if err := index.Write(rows, cfg.IndexPath); err != nil {
+	if err := index.Write(rows, cfg.GeneratedBanner, cfg.IndexPath); err != nil {
 		return err
 	}
 	rel, _ := filepath.Rel(cfg.WorkspaceRoot, cfg.IndexPath)

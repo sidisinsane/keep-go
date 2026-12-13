@@ -74,7 +74,7 @@ are at the end of this file.
 - [x] **F8** opt-in extension fields in outputs
   - Why: each extension decides which of its fields are worth showing.
   - Acceptance: an `x-keep` flag on an extension field makes it an index column and a `graph.json` node attribute; unflagged fields appear only in validation.
-- [ ] **F4** banner text in the index
+- [x] **F4** banner text in the index
   - Acceptance: `index.go` takes the banner text from config; `index.md` keeps its HTML comment header and has no frontmatter.
 - [ ] **Fix 2** corrupt state is an error
   - Why: a corrupt `state.json` currently resets every staleness clock without a word.
