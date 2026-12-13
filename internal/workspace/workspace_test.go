@@ -18,7 +18,7 @@ func TestLoadWorkspace(t *testing.T) {
 		t.Fatalf("Load workspace: %v", err)
 	}
 	// Workspace has 4 valid docs (ragu, soffritto, marcella-hazan, unfinished-idea)
-	// plus bad.md which has no frontmatter and is skipped with a warning.
+	// plus bad.md, which has no frontmatter: it loads with a schema violation.
 	var validCount int
 	for _, r := range results {
 		if len(r.SchemaViolations) == 0 {

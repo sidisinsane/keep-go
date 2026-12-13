@@ -122,17 +122,19 @@ func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *Li
 		slugIndex[slug] = d
 	}
 
-	// Process all documents
-	var slugs []string
-	docMap := map[string]*document.Document{}
+	// Process all documents, in key order
+	byKey := map[string]document.ParseResult{}
+	var keys []string
 	for _, r := range results {
-		slugs = append(slugs, r.Document.Slug)
-		docMap[r.Document.Slug] = r.Document
+		key := reportKey(r.Document)
+		byKey[key] = r
+		keys = append(keys, key)
 	}
-	sort.Strings(slugs)
+	sort.Strings(keys)
 
-	for _, slug := range slugs {
-		r := findResult(results, slug)
+	for _, key := range keys {
+		r := byKey[key]
+		slug := r.Document.Slug
 		dr := DocumentReport{
 			Status:         r.Document.Status,
 			HardViolations: []string{},
@@ -142,7 +144,7 @@ func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *Li
 
 		if len(r.SchemaViolations) > 0 {
 			dr.SchemaViolations = r.SchemaViolations
-			report.Documents[slug] = dr
+			report.Documents[key] = dr
 			continue
 		}
 
@@ -211,7 +213,7 @@ func Run(results []document.ParseResult, s *state.State, cfg *config.Config) *Li
 		if inj, ok := injections[slug]; ok {
 			dr.Injected = inj
 		}
-		report.Documents[slug] = dr
+		report.Documents[key] = dr
 	}
 
 	// Summary
@@ -240,11 +242,11 @@ func Write(r *LintReport, path string) error {
 	return os.WriteFile(path, append(b, '\n'), 0o644)
 }
 
-func findResult(results []document.ParseResult, slug string) document.ParseResult {
-	for _, r := range results {
-		if r.Document.Slug == slug {
-			return r
-		}
+// reportKey names a document in the report: its slug, or its workspace path
+// when it has no slug (its frontmatter could not be read).
+func reportKey(d *document.Document) string {
+	if d.Slug != "" {
+		return d.Slug
 	}
-	return document.ParseResult{}
+	return d.Path
 }
