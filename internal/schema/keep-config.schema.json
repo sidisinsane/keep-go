@@ -119,6 +119,16 @@
         }
       }
     },
+    "vocabularies": {
+      "title": "Vocabularies",
+      "description": "Controlled vocabularies, by the frontmatter field each one governs. Each value is a path relative to the workspace root to a vocabulary file. The file's field must match its key.",
+      "type": "object",
+      "additionalProperties": {
+        "title": "Vocabulary Path",
+        "description": "A relative path to a vocabulary file inside the workspace.",
+        "type": "string"
+      }
+    },
     "extensions": {
       "title": "Extensions",
       "description": "Extensions that apply to documents, by name. Each value is a reference: 'keep:<name>' for a built-in extension, or a path relative to the workspace root to an extension file.",

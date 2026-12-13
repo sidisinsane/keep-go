@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-vocabulary.schema.json",
+  "title": "Keep Vocabulary",
+  "description": "Schema for a Keep controlled vocabulary file. A vocabulary defines a curated set of terms used to classify Keep documents by a specific field, such as 'kind'. The vocabulary is the single source of truth for its terms. Derived outputs — enums, catalogues — must never be edited directly.",
+  "type": "object",
+  "required": ["field", "sections"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "title": "Schema",
+      "description": "The URI of the JSON Schema this vocabulary file conforms to. Used by editors and validators for autocomplete and validation.",
+      "type": "string",
+      "format": "uri"
+    },
+    "field": {
+      "title": "Field",
+      "description": "The Keep document frontmatter field this vocabulary governs, e.g. 'kind'. Must match the field name exactly as used in Keep documents.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_]*$"
+    },
+    "description": {
+      "title": "Description",
+      "description": "A plain language description of the vocabulary's purpose and scope.",
+      "type": "string"
+    },
+    "sources": {
+      "title": "Sources",
+      "description": "Bibliographic sources that informed the vocabulary as a whole. Each item is either a citation or the literal string 'original' to assert the vocabulary is the author's own work.",
+      "$ref": "#/$defs/sources"
+    },
+    "sections": {
+      "title": "Sections",
+      "description": "Named groupings of terms within the vocabulary. A vocabulary must have at least one section.",
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "$ref": "#/$defs/section"
+      }
+    }
+  },
+  "$defs": {
+    "citation": {
+      "$ref": "keep-citation.schema.json"
+    },
+    "sources": {
+      "title": "Sources",
+      "description": "An array of citations or the literal string 'original'. 'original' asserts that the content is the author's own work with no external source.",
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/citation"
+          },
+          {
+            "type": "string",
+            "const": "original",
+            "title": "Original",
+            "description": "Asserts that this content is the author's own work and has no external source."
+          }
+        ]
+      }
+    },
+    "section": {
+      "title": "Section",
+      "description": "A named grouping of related terms within a vocabulary.",
+      "type": "object",
+      "required": ["terms"],
+      "additionalProperties": false,
+      "properties": {
+        "description": {
+          "title": "Description",
+          "description": "A plain language description of this section's scope and the kinds of terms it contains.",
+          "type": "string"
+        },
+        "sources": {
+          "title": "Sources",
+          "description": "Bibliographic sources that informed the terms in this section. Applies to all terms in the section unless a term declares its own sources or 'original'.",
+          "$ref": "#/$defs/sources"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "description": "A free-form reference linking this section to its location within the cited source, e.g. a category code, section number, or identifier. Supplements the citation — not a citation field itself.",
+          "type": "string"
+        },
+        "terms": {
+          "title": "Terms",
+          "description": "The controlled terms defined in this section. Each term must be unique within its section.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/term"
+          }
+        }
+      }
+    },
+    "term": {
+      "title": "Term",
+      "description": "A single controlled vocabulary entry.",
+      "type": "object",
+      "required": ["term", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "term": {
+          "title": "Term",
+          "description": "The controlled term value. Slugified — lowercase, hyphen-separated. This is the value used in Keep document frontmatter.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "description": {
+          "title": "Description",
+          "description": "Plain language guidance on when to use this term. Should be instructional — help the user (or LLM) decide whether this term fits their document.",
+          "type": "string"
+        },
+        "related": {
+          "title": "Related",
+          "description": "Suggested values for other Keep document frontmatter fields that commonly pair with this term. Keys must be valid Keep document field names. Values are arrays of suggested strings for that field.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "sources": {
+          "title": "Sources",
+          "description": "Bibliographic sources for this specific term. Overrides or supplements section-level sources. Use 'original' to assert this term is the author's own work, even if the section has sources.",
+          "$ref": "#/$defs/sources"
+        },
+        "provenance": {
+          "title": "Provenance",
+          "description": "A free-form reference linking this term to its location within the cited source, e.g. a category code, section number, or identifier. Supplements the citation — not a citation field itself.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}

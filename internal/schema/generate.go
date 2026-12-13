@@ -15,6 +15,8 @@ func main() {
 		"keep-document.schema.json",
 		"keep-document-person.schema.json",
 		"keep-document-experiment.schema.json",
+		"keep-vocabulary.schema.json",
+		"keep-citation.schema.json",
 	}
 	for _, name := range files {
 		src := filepath.Join(srcDir, name)

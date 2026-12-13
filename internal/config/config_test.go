@@ -385,7 +385,7 @@ const kindVocabularyFile = "field: kind\nsections:\n  literary:\n    terms:\n   
 
 func TestVocabularyBindingLoads(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
-		"keep.yml":                "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ./vocabularies/kind.yml\n",
+		"keep.yml":              "schema_version: \"0.2.0\"\nvocabularies:\n  kind: ./vocabularies/kind.yml\n",
 		"vocabularies/kind.yml": kindVocabularyFile,
 	})
 	cfg, err := Load(dir)

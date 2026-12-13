@@ -319,6 +319,26 @@ document does not list. Kind plays no part in choosing extensions: a document
 gets an extension's fields only by listing it. An unknown name, an extension without a usable definition, or two listed
 extensions that define one field differently are errors.
 
+### Controlled vocabularies
+
+A field can be governed by a vocabulary. Bind one in `keep.yml` by naming the
+field and the vocabulary file, a path relative to the workspace root:
+
+```yaml
+vocabularies:
+  kind: ./vocabularies/kind.yml   # the file name is yours to choose
+```
+
+The vocabulary file must validate against the vocabulary schema, and its
+`field` must match the key. Each term is a `term` in some section. For `kind`:
+
+- a term that is not in the vocabulary is a warning in `draft` and an error from
+  `review`;
+- a missing or empty `kind` is an error at every status.
+
+Without a binding, `kind` is free text. The file is checked when the config is
+loaded, so an invalid vocabulary stops every command.
+
 All keys except `schema_version` are optional — omitting a section uses the app
 defaults.
 

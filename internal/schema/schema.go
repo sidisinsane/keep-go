@@ -24,6 +24,17 @@ var PersonSchema []byte
 //go:embed keep-document-experiment.schema.json
 var ExperimentSchema []byte
 
+// VocabularySchema holds the embedded JSON Schema for controlled vocabulary files.
+//
+//go:embed keep-vocabulary.schema.json
+var VocabularySchema []byte
+
+// CitationSchema holds the embedded JSON Schema for citations, which vocabulary
+// files reference.
+//
+//go:embed keep-citation.schema.json
+var CitationSchema []byte
+
 // ByName returns the embedded schema with the given name, and false if there is none.
 // The names are config, document, person and experiment.
 func ByName(name string) ([]byte, bool) {
