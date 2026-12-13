@@ -10,7 +10,7 @@
 
 
 
-## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json"></a>Keep Workspace Configuration
+## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json"></a>Keep Workspace Configuration
 
 Referenced by Schema ID: <a href="#"></a>
 
@@ -27,32 +27,13 @@ Referenced by Schema ID: <a href="#"></a>
 | `staleness.draft` | `object` | [Draft Staleness](#b428a399a0b99f4c8ba593df52963b5e23077044ce7341d55180985667e49fe5) |  |  |  |
 | `staleness.published` | `object` | [Published Staleness](#8fde7276fb84e43fa1245c1bd22252ce68c3988c24468e8b57de879f8ffaa887) |  |  |  |
 | `staleness.review` | `object` | [Review Staleness](#b5dfede73c51f3d053d08f3a75713e2c42efe575ad308b248e8272ec24ece06c) |  |  |  |
-
-
-
-## <a name="b428a399a0b99f4c8ba593df52963b5e23077044ce7341d55180985667e49fe5"></a>Draft Staleness
-
-Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json</a>
-
-| Key | Type | Description | Default | Examples | Extra |
-|-----|------|-------------|---------|----------|-------|
-| `days` | `unknown` | **Number of days before a draft document is considered stale. Accepts an integer or null. Set to null to disable.** | `14` |  |  |
-
-
-
-## <a name="b5dfede73c51f3d053d08f3a75713e2c42efe575ad308b248e8272ec24ece06c"></a>Review Staleness
-
-Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json</a>
-
-| Key | Type | Description | Default | Examples | Extra |
-|-----|------|-------------|---------|----------|-------|
-| `days` | `unknown` | **Number of days before a review document is considered stale. Accepts an integer or null. Set to null to disable.** | `28` |  |  |
+| `vocabularies` | `object` | Controlled vocabularies, by the frontmatter field each one governs. Each value is a path relative to the workspace root to a vocabulary file. The file's field must match its key. |  |  |  |
 
 
 
 ## <a name="8fde7276fb84e43fa1245c1bd22252ce68c3988c24468e8b57de879f8ffaa887"></a>Published Staleness
 
-Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json</a>
+Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json</a>
 
 | Key | Type | Description | Default | Examples | Extra |
 |-----|------|-------------|---------|----------|-------|
@@ -62,9 +43,29 @@ Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane
 
 ## <a name="e1574da0c09386d3a765c91b73df4240deb9d28498937b5336307717f030700e"></a>Canon Staleness
 
-Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-config.schema.json</a>
+Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json</a>
 
 | Key | Type | Description | Default | Examples | Extra |
 |-----|------|-------------|---------|----------|-------|
 | `days` | `unknown` | **Number of days before a canon document is considered stale. Accepts an integer or null. Set to null to disable.** | `null` |  |  |
+
+
+
+## <a name="b428a399a0b99f4c8ba593df52963b5e23077044ce7341d55180985667e49fe5"></a>Draft Staleness
+
+Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json</a>
+
+| Key | Type | Description | Default | Examples | Extra |
+|-----|------|-------------|---------|----------|-------|
+| `days` | `unknown` | **Number of days before a draft document is considered stale. Accepts an integer or null. Set to null to disable.** | `14` |  |  |
+
+
+
+## <a name="b5dfede73c51f3d053d08f3a75713e2c42efe575ad308b248e8272ec24ece06c"></a>Review Staleness
+
+Referenced by Schema ID: <a href="#https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json">https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-config.schema.json</a>
+
+| Key | Type | Description | Default | Examples | Extra |
+|-----|------|-------------|---------|----------|-------|
+| `days` | `unknown` | **Number of days before a review document is considered stale. Accepts an integer or null. Set to null to disable.** | `28` |  |  |
 

@@ -10,7 +10,7 @@
 
 
 
-## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/v0.1.0/schema/keep-document-person.schema.json"></a>Keep Document — Person Extension
+## <a name="https://raw.githubusercontent.com/sidisinsane/keep-go/main/schema/keep-document-person.schema.json"></a>Keep Document — Person Extension
 
 Referenced by Schema ID: <a href="#"></a>
 
