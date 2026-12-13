@@ -119,6 +119,11 @@ are at the end of this file.
   - Test: `gofmt -l .` is empty.
   - Note: CI does not run gofmt. Adding a gofmt check to CI is a separate decision, not part of this item.
 
+- [ ] **Vocabulary doc** generate `docs/vocabulary-schema.md`
+  - Why: `scripts/generate-schema-docs.sh` panics on `keep-vocabulary.schema.json`: yadox does not resolve `#/$defs/sources` after the external citation `$ref`. Reported upstream as enpace/yadox#4.
+  - Acceptance: once yadox fixes #4, run the script and commit `docs/vocabulary-schema.md`. If yadox stays broken, inline the citation definition in the vocabulary schema with a drift check instead.
+  - Test: the script exits 0 and writes the vocabulary doc.
+
 ## Decisions
 
 - **Whitelisting:** gitignore negation in `.keepignore` (F2).
