@@ -348,3 +348,17 @@ func TestUpdateKeepsInvalidDocumentState(t *testing.T) {
 		t.Errorf("last meaningful modification = %q, want %q", got.LastMeaningfulModification, before.LastMeaningfulModification)
 	}
 }
+
+func TestListedFieldsFollowExtensionsNotKind(t *testing.T) {
+	cfg := &config.Config{Extensions: map[string]config.Extension{
+		"ext": {Fields: map[string]config.ExtensionField{"code": {}}},
+	}}
+	listed := &document.Document{Kind: "note", Extensions: []string{"ext"}}
+	if got := listedFields(listed, cfg); len(got) != 1 || got[0] != "code" {
+		t.Errorf("listedFields(listed) = %v, want [code]", got)
+	}
+	unlisted := &document.Document{Kind: "note"}
+	if got := listedFields(unlisted, cfg); len(got) != 0 {
+		t.Errorf("listedFields(unlisted) = %v, want none", got)
+	}
+}

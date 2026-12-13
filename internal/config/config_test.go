@@ -372,3 +372,14 @@ func TestExtensionKeepMustBeBoolean(t *testing.T) {
 		t.Fatal("Load with non-boolean x-keep: want error, got nil")
 	}
 }
+
+func TestExtensionAppliesWhenIsLoadError(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml":           "schema_version: \"0.2.0\"\nextensions:\n  ext: ./extensions/ext.yml\n",
+		"extensions/ext.yml": "applies_when: {kind: note}\nfields:\n  code: {type: string}\n",
+	})
+	_, err := Load(dir)
+	if err == nil || !strings.Contains(err.Error(), "applies_when") {
+		t.Fatalf("Load with applies_when: err = %v, want an error naming applies_when", err)
+	}
+}

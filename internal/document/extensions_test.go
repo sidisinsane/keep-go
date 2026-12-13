@@ -136,3 +136,37 @@ func TestBuiltinNotListedIsWarning(t *testing.T) {
 		t.Errorf("SchemaViolations = %v, want no genealogy checks for an unlisted extension", r.SchemaViolations)
 	}
 }
+
+func TestKindDoesNotActivateExtension(t *testing.T) {
+	dir := t.TempDir()
+	files := map[string]string{
+		"keep.yml":              "schema_version: \"0.2.0\"\nextensions:\n  recipe: ./extensions/recipe.yml\n",
+		"extensions/recipe.yml": "additional_required: [source]\nfields:\n  source: {type: string}\n",
+	}
+	for name, content := range files {
+		p := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatalf("Load config: %v", err)
+	}
+	path := filepath.Join(dir, "doc.md")
+	if err := os.WriteFile(path, []byte("---\n"+docFrontmatter("recipe", "draft")+"\n---\n\nbody\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	result, err := Parse(path, cfg)
+	if err != nil {
+		t.Fatalf("Parse: %v", err)
+	}
+	for _, msg := range append(result.Warnings, result.SchemaViolations...) {
+		if strings.Contains(msg, "recipe") || strings.Contains(msg, "source") {
+			t.Errorf("kind alone activated the extension: %q", msg)
+		}
+	}
+}
