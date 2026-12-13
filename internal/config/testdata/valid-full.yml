@@ -9,12 +9,4 @@ completeness:
   required_fields: [ kind, tags ]
   required_relations: 1
 extensions:
-  custom:
-    applies_when:
-      kind: custom-kind
-    additional_required: [field_a]
-    fields:
-      field_a:
-        type: string
-      field_b:
-        type: isodate
+  custom: ./extensions/custom.yml

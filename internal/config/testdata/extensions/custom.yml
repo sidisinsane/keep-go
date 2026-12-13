@@ -1,0 +1,8 @@
+applies_when:
+  kind: custom-kind
+additional_required: [field_a]
+fields:
+  field_a:
+    type: string
+  field_b:
+    type: isodate

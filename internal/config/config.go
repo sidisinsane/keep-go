@@ -2,7 +2,7 @@
 package config
 
 import (
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -17,6 +17,11 @@ import (
 
 //go:embed keep.defaults.json
 var defaultsJSON []byte
+
+// builtinExtensions holds the extensions the app ships, referenced as keep:<name>.
+//
+//go:embed extensions/*.yml
+var builtinExtensions embed.FS
 
 var configFileCandidates = []string{
 	"keep.yml",
@@ -38,7 +43,7 @@ type CompletenessConfig struct {
 
 // RelationSymmetry describes symmetry and reciprocal type for a relation.
 type RelationSymmetry struct {
-	Symmetric     bool
+	Symmetric      bool
 	ReciprocalType string
 }
 
@@ -118,6 +123,13 @@ func Load(workspaceRoot string) (*Config, error) {
 		return nil, err
 	}
 
+	// 6. Resolve extension references.
+	refs, _ := merged["extensions"].(map[string]any)
+	cfg.Extensions, err = loadExtensions(workspaceRoot, refs)
+	if err != nil {
+		return nil, err
+	}
+
 	cfg.WorkspaceRoot = workspaceRoot
 	cfg.KeepDir = filepath.Join(workspaceRoot, ".keep")
 	cfg.GraphPath = filepath.Join(cfg.KeepDir, "graph.json")
@@ -162,15 +174,54 @@ func buildConfig(raw map[string]any) (*Config, error) {
 		}
 	}
 
-	if exts, ok := raw["extensions"].(map[string]any); ok {
-		for name, v := range exts {
-			if m, ok := v.(map[string]any); ok {
-				cfg.Extensions[name] = buildExtension(m)
-			}
-		}
-	}
-
 	return cfg, nil
+}
+
+// loadExtensions resolves each extension reference in the workspace config.
+// A reference is either keep:<name> for a built-in, or a path relative to the
+// workspace root.
+func loadExtensions(workspaceRoot string, refs map[string]any) (map[string]Extension, error) {
+	out := make(map[string]Extension, len(refs))
+	for name, v := range refs {
+		ref, ok := v.(string)
+		if !ok {
+			return nil, fmt.Errorf("extension %q: reference must be a string", name)
+		}
+		data, err := readExtensionRef(workspaceRoot, ref)
+		if err != nil {
+			return nil, fmt.Errorf("extension %q: %w", name, err)
+		}
+		var raw map[string]any
+		if err := yaml.Unmarshal(data, &raw); err != nil {
+			return nil, fmt.Errorf("extension %q: parse %s: %w", name, ref, err)
+		}
+		normaliseYAML(raw)
+		out[name] = buildExtension(raw)
+	}
+	return out, nil
+}
+
+// readExtensionRef returns the bytes behind one extension reference.
+func readExtensionRef(workspaceRoot, ref string) ([]byte, error) {
+	if name, ok := strings.CutPrefix(ref, "keep:"); ok {
+		data, err := builtinExtensions.ReadFile("extensions/" + name + ".yml")
+		if err != nil {
+			return nil, fmt.Errorf("unknown built-in extension %q", name)
+		}
+		return data, nil
+	}
+	if strings.Contains(ref, "://") {
+		return nil, fmt.Errorf("remote references are not supported: %s", ref)
+	}
+	if filepath.IsAbs(ref) {
+		return nil, fmt.Errorf("absolute paths are not supported: %s", ref)
+	}
+	p := filepath.Join(workspaceRoot, filepath.Clean(ref))
+	rel, err := filepath.Rel(workspaceRoot, p)
+	if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+		return nil, fmt.Errorf("path is outside the workspace: %s", ref)
+	}
+	return os.ReadFile(p)
 }
 
 func buildExtension(raw map[string]any) Extension {
@@ -188,9 +239,9 @@ func buildExtension(raw map[string]any) Extension {
 		for k, v := range f {
 			if fm, ok := v.(map[string]any); ok {
 				ext.Fields[k] = ExtensionField{
-				Type: stringValue(fm, "type"),
-				Enum: stringSliceValue(fm, "enum"),
-			}
+					Type: stringValue(fm, "type"),
+					Enum: stringSliceValue(fm, "enum"),
+				}
 			}
 		}
 	}

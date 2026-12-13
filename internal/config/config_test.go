@@ -84,7 +84,7 @@ func TestDeepMergeListsReplace(t *testing.T) {
 func TestDeepMergeMapsMerge(t *testing.T) {
 	base := map[string]any{
 		"staleness": map[string]any{
-			"draft": map[string]any{"days": 14},
+			"draft":  map[string]any{"days": 14},
 			"review": map[string]any{"days": 28},
 		},
 	}
@@ -198,7 +198,7 @@ func TestExtensionKeepReferenceLoadsBuiltIn(t *testing.T) {
 
 func TestExtensionRelativePathLoads(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
-		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  mine: ./extensions/mine.yml\n",
+		"keep.yml":            "schema_version: \"0.1.0\"\nextensions:\n  mine: ./extensions/mine.yml\n",
 		"extensions/mine.yml": "applies_when:\n  kind: recipe\nadditional_required: [serves]\nfields:\n  serves:\n    type: string\n",
 	})
 	cfg, err := Load(dir)
@@ -216,7 +216,7 @@ func TestExtensionRelativePathLoads(t *testing.T) {
 
 func TestExtensionOverrideByCopyWins(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
-		"keep.yml": "schema_version: \"0.1.0\"\nextensions:\n  genealogy: ./extensions/genealogy.yml\n",
+		"keep.yml":                 "schema_version: \"0.1.0\"\nextensions:\n  genealogy: ./extensions/genealogy.yml\n",
 		"extensions/genealogy.yml": "applies_when:\n  kind: person\nadditional_required: [birth_date, family_name, nickname]\nfields:\n  birth_date:\n    type: isodate\n  family_name:\n    type: string\n  nickname:\n    type: string\n",
 	})
 	cfg, err := Load(dir)
@@ -257,7 +257,7 @@ func TestExtensionPathOutsideWorkspaceRejected(t *testing.T) {
 
 func TestExtensionMalformedFileReturnsError(t *testing.T) {
 	dir := writeWorkspace(t, map[string]string{
-		"keep.yml":            "schema_version: \"0.1.0\"\nextensions:\n  bad: ./extensions/bad.yml\n",
+		"keep.yml":           "schema_version: \"0.1.0\"\nextensions:\n  bad: ./extensions/bad.yml\n",
 		"extensions/bad.yml": "applies_when: [unclosed\n",
 	})
 	if _, err := Load(dir); err == nil {
