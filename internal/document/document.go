@@ -45,7 +45,10 @@ type ParseResult struct {
 	Warnings         []string
 }
 
-// Parse reads and parses a single Markdown file.
+// Parse reads and parses a single Markdown file. A file whose frontmatter is
+// missing, unclosed or malformed is not an error: it comes back as a result with
+// no slug and one schema violation, so lint reports it. An error means the file
+// could not be read.
 func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -54,7 +57,7 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 
 	lines := strings.Split(string(data), "\n")
 	if len(lines) == 0 || strings.TrimSpace(lines[0]) != "---" {
-		return ParseResult{}, fmt.Errorf("%s: no frontmatter block found", path)
+		return unparsed(path, cfg, fmt.Sprintf("%s: no frontmatter block found", path)), nil
 	}
 
 	closing := -1
@@ -65,13 +68,13 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 		}
 	}
 	if closing == -1 {
-		return ParseResult{}, fmt.Errorf("%s: frontmatter block is not closed", path)
+		return unparsed(path, cfg, fmt.Sprintf("%s: frontmatter block is not closed", path)), nil
 	}
 
 	fmText := strings.Join(lines[1:closing], "\n")
 	var fm map[string]any
 	if err := yaml.Unmarshal([]byte(fmText), &fm); err != nil {
-		return ParseResult{}, fmt.Errorf("%s: YAML parse error: %w", path, err)
+		return unparsed(path, cfg, fmt.Sprintf("%s: YAML parse error: %v", path, err)), nil
 	}
 
 	// Normalise time.Time values to YYYY-MM-DD strings before schema validation.
@@ -94,12 +97,33 @@ func Parse(path string, cfg *config.Config) (ParseResult, error) {
 	}
 
 	doc := buildDocument(fm, path)
-	if cfg != nil {
-		if rel, err := filepath.Rel(cfg.WorkspaceRoot, path); err == nil {
-			doc.Path = filepath.ToSlash(rel)
-		}
-	}
+	doc.Path = workspacePath(path, cfg)
 	return ParseResult{Document: doc, SchemaViolations: violations, Warnings: warnings}, nil
+}
+
+// unparsed returns the result for a file whose frontmatter could not be read.
+// The document has no slug, so it cannot be linked to; it keeps its paths so
+// lint can name it.
+func unparsed(path string, cfg *config.Config, violation string) ParseResult {
+	doc := &Document{
+		SourcePath: path,
+		Path:       workspacePath(path, cfg),
+		Extra:      map[string]any{},
+	}
+	return ParseResult{Document: doc, SchemaViolations: []string{violation}}
+}
+
+// workspacePath returns path relative to the workspace root, with forward
+// slashes. It is empty when no config is given or the path is not under the root.
+func workspacePath(path string, cfg *config.Config) string {
+	if cfg == nil {
+		return ""
+	}
+	rel, err := filepath.Rel(cfg.WorkspaceRoot, path)
+	if err != nil {
+		return ""
+	}
+	return filepath.ToSlash(rel)
 }
 
 // WriteReciprocal appends a reciprocal relation to a document's frontmatter.

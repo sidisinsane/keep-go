@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 
 	"github.com/sidisinsane/keep-go/internal/config"
 	"github.com/sidisinsane/keep-go/internal/lint"
@@ -51,10 +52,14 @@ func runLint(ws string) error {
 		if len(dr.HardViolations) == 0 && len(dr.Warnings) == 0 && len(dr.Injected) == 0 && len(dr.SchemaViolations) == 0 {
 			continue
 		}
-		tag := dr.Status
-		if dr.SchemaInvalid() {
-			tag += ", schema-invalid"
+		var tags []string
+		if dr.Status != "" {
+			tags = append(tags, dr.Status)
 		}
+		if dr.SchemaInvalid() {
+			tags = append(tags, "schema-invalid")
+		}
+		tag := strings.Join(tags, ", ")
 		fmt.Printf("\n  %s [%s]\n", slug, tag)
 		for _, v := range dr.SchemaViolations {
 			fmt.Printf("    ✗ %s\n", v)

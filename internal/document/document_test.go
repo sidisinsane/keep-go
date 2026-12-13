@@ -161,37 +161,31 @@ func TestParseExtraFields(t *testing.T) {
 	}
 }
 
-func TestParseNoFrontmatter(t *testing.T) {
+// assertUnparsed checks that a file with broken frontmatter parses to a result
+// whose schema violations name the problem. It is a violation, not an error,
+// so lint reports it.
+func assertUnparsed(t *testing.T, file, want string) {
+	t.Helper()
 	cfg := loadTestConfig(t)
-	_, err := Parse(filepath.Join("testdata", "invalid-no-frontmatter.md"), cfg)
-	if err == nil {
-		t.Fatal("expected error for missing frontmatter")
+	result, err := Parse(filepath.Join("testdata", file), cfg)
+	if err != nil {
+		t.Fatalf("Parse returned an error; broken frontmatter must be a violation: %v", err)
 	}
-	if !strings.Contains(err.Error(), "no frontmatter") {
-		t.Errorf("error message = %q, want 'no frontmatter'", err.Error())
+	if !anyContains(result.SchemaViolations, want) {
+		t.Errorf("SchemaViolations = %v, want one mentioning %q", result.SchemaViolations, want)
 	}
+}
+
+func TestParseNoFrontmatter(t *testing.T) {
+	assertUnparsed(t, "invalid-no-frontmatter.md", "no frontmatter")
 }
 
 func TestParseUnclosedFrontmatter(t *testing.T) {
-	cfg := loadTestConfig(t)
-	_, err := Parse(filepath.Join("testdata", "invalid-unclosed-frontmatter.md"), cfg)
-	if err == nil {
-		t.Fatal("expected error for unclosed frontmatter")
-	}
-	if !strings.Contains(err.Error(), "not closed") {
-		t.Errorf("error message = %q, want 'not closed'", err.Error())
-	}
+	assertUnparsed(t, "invalid-unclosed-frontmatter.md", "not closed")
 }
 
 func TestParseMalformedYAML(t *testing.T) {
-	cfg := loadTestConfig(t)
-	_, err := Parse(filepath.Join("testdata", "invalid-malformed-yaml.md"), cfg)
-	if err == nil {
-		t.Fatal("expected error for malformed YAML")
-	}
-	if !strings.Contains(err.Error(), "YAML parse error") {
-		t.Errorf("error message = %q, want 'YAML parse error'", err.Error())
-	}
+	assertUnparsed(t, "invalid-malformed-yaml.md", "YAML parse error")
 }
 
 func TestParseSchemaViolation(t *testing.T) {

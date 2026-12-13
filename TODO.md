@@ -61,7 +61,7 @@ are at the end of this file.
 - [x] **F11** document paths and duplicate slugs (loader part)
   - Why: a slug can't give a path, so an LLM that finds a document can't open it.
   - Acceptance: each loaded document carries its workspace-relative path, with forward slashes; two documents with one slug are a load error.
-- [ ] **Fix 4** unparsed files reported
+- [x] **Fix 4** unparsed files reported
   - Why: a file with broken frontmatter currently passes lint with only a stderr warning.
   - Acceptance: a non-banner file with missing, unclosed or malformed frontmatter is a lint violation.
 

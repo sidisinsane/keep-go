@@ -168,6 +168,26 @@ func TestLintSchemaInvalidDocument(t *testing.T) {
 	}
 }
 
+func TestLintReportsUnclosedFrontmatterByPath(t *testing.T) {
+	dir := copyWorkspace(t)
+	// Frontmatter that is never closed: the file must be a violation, not skipped.
+	broken := "---\nslug: broken\ntitle: Broken\n\nbody without a closing fence\n"
+	if err := os.WriteFile(filepath.Join(dir, "broken.md"), []byte(broken), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := runKeep(t, dir, "lint")
+	out, err := cmd.CombinedOutput()
+	if err == nil {
+		t.Fatal("expected lint to exit non-zero for unclosed frontmatter")
+	}
+	if !strings.Contains(string(out), "broken.md [schema-invalid]") {
+		t.Errorf("stdout missing broken.md entry: %s", out)
+	}
+	if !strings.Contains(string(out), "not closed") {
+		t.Errorf("stdout missing violation message: %s", out)
+	}
+}
+
 func TestLintExitsOneOnHardViolation(t *testing.T) {
 	dir := copyWorkspace(t)
 	// Introduce a dangling slug.
