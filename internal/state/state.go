@@ -66,6 +66,7 @@ func Update(current *State, results []document.ParseResult, cfg *config.Config) 
 
 	for _, r := range results {
 		if len(r.SchemaViolations) > 0 {
+			keepInvalid(updated, current, r.Document)
 			continue
 		}
 		d := r.Document
@@ -140,4 +141,20 @@ func fieldsForKind(kind string, extensions map[string]config.Extension) []string
 		}
 	}
 	return result
+}
+
+// keepInvalid carries a document that is on disk but currently fails validation
+// over to the new state, unchanged except for its path. Its modification history
+// survives until the document is fixed. A document without a slug, or with no
+// state entry yet, has nothing to carry.
+func keepInvalid(updated, current *State, d *document.Document) {
+	if d.Slug == "" {
+		return
+	}
+	existing, ok := current.Documents[d.Slug]
+	if !ok {
+		return
+	}
+	existing.Path = d.Path
+	updated.Documents[d.Slug] = existing
 }
