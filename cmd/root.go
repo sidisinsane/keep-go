@@ -13,7 +13,7 @@ import (
 func Run(args []string) {
 	fs := flag.NewFlagSet("keep", flag.ExitOnError)
 	fs.Usage = func() {
-		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n  ignore  Check whether a path is scanned (ignore check <path>)\n  schema  Print an embedded schema (config, document, person, experiment)\n\nOptions:\n")
+		fmt.Fprintf(fs.Output(), "Usage: keep [options] <command>\n\nCommands:\n  graph   Rebuild .keep/graph.json\n  index   Rebuild index.md\n  lint    Lint workspace documents\n  state   Update .keep/state.json\n  ignore  Check whether a path is scanned (ignore check <path>)\n  schema  Print an embedded schema (config, document, person, experiment)\n  init    Scaffold keep.yml and .keepignore in this folder\n\nOptions:\n")
 		fs.PrintDefaults()
 	}
 	verbose := fs.Bool("v", false, "Enable debug logging.")
@@ -30,9 +30,16 @@ func Run(args []string) {
 		os.Exit(1)
 	}
 
-	// schema reads embedded data, so it runs without a workspace.
+	// schema and init run without an existing workspace.
 	if remaining[0] == "schema" {
 		if err := runSchema(remaining[1:]); err != nil {
+			fmt.Fprintf(os.Stderr, "error: %v\n", err)
+			os.Exit(1)
+		}
+		return
+	}
+	if remaining[0] == "init" {
+		if err := runInit(remaining[1:]); err != nil {
 			fmt.Fprintf(os.Stderr, "error: %v\n", err)
 			os.Exit(1)
 		}
