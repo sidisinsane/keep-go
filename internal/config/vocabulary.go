@@ -49,7 +49,7 @@ func loadVocabularies(root string, refs map[string]any) (map[string]Vocabulary, 
 		if governed, _ := raw["field"].(string); governed != field {
 			return nil, fmt.Errorf("vocabulary %q: file %s governs field %q; the key must match", field, ref, governed)
 		}
-		if governed == "tags" {
+		if field == "tags" {
 			if problems := relatedTagProblems(raw); len(problems) > 0 {
 				return nil, fmt.Errorf("vocabulary %q: invalid related tags in %s:\n%s", field, ref, strings.Join(problems, "\n"))
 			}
