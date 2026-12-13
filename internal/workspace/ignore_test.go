@@ -12,7 +12,9 @@ import (
 func writeWorkspaceFiles(t *testing.T, files map[string]string) string {
 	t.Helper()
 	dir := t.TempDir()
-	files["keep.yml"] = "schema_version: \"0.1.0\"\n"
+	if _, ok := files["keep.yml"]; !ok {
+		files["keep.yml"] = "schema_version: \"0.1.0\"\n"
+	}
 	for name, content := range files {
 		p := filepath.Join(dir, name)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -122,5 +124,34 @@ func TestWhitelistRecipeScansOnlyDrafts(t *testing.T) {
 	}
 	if len(results) != 1 || results[0].Document.Slug != "a" {
 		t.Errorf("Load returned %d documents, want only drafts/a.md", len(results))
+	}
+}
+
+func TestConfiguredIndexIsExcludedAndRootIndexIsScanned(t *testing.T) {
+	doc := func(slug string) string {
+		return "---\nslug: " + slug + "\ntitle: T\nkind: recipe\nstatus: draft\ndate_created: 2026-01-01\ntags: []\n---\n"
+	}
+	dir := writeWorkspaceFiles(t, map[string]string{
+		"keep.yml":      "schema_version: \"0.1.0\"\nindex: docs/index.md\n",
+		"docs/index.md": doc("generated-index"),
+		"index.md":      doc("root-index"),
+	})
+	cfg, err := config.Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	results, err := Load(cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	slugs := map[string]bool{}
+	for _, r := range results {
+		slugs[r.Document.Slug] = true
+	}
+	if slugs["generated-index"] {
+		t.Error("the configured index must be excluded from scanning")
+	}
+	if !slugs["root-index"] {
+		t.Error("with index set elsewhere, the root index.md is an ordinary document and must be scanned")
 	}
 }

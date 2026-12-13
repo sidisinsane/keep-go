@@ -307,3 +307,40 @@ func TestGeneratedBannerEmptyRejected(t *testing.T) {
 		t.Fatal("an empty generated_banner would match every file; want an error")
 	}
 }
+
+func TestIndexPathDefaultsToRootIndex(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{"keep.yml": "schema_version: \"0.1.0\"\n"})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if want := filepath.Join(dir, "index.md"); cfg.IndexPath != want {
+		t.Errorf("IndexPath = %q, want %q", cfg.IndexPath, want)
+	}
+}
+
+func TestIndexPathOverride(t *testing.T) {
+	dir := writeWorkspace(t, map[string]string{
+		"keep.yml": "schema_version: \"0.1.0\"\nindex: docs/index.md\n",
+	})
+	cfg, err := Load(dir)
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+	if want := filepath.Join(dir, "docs", "index.md"); cfg.IndexPath != want {
+		t.Errorf("IndexPath = %q, want %q", cfg.IndexPath, want)
+	}
+}
+
+func TestIndexPathRejectsEscapesAndReservedFiles(t *testing.T) {
+	for _, bad := range []string{"/tmp/index.md", "../index.md", ".keep/index.md", "keep.yml"} {
+		t.Run(bad, func(t *testing.T) {
+			dir := writeWorkspace(t, map[string]string{
+				"keep.yml": "schema_version: \"0.1.0\"\nindex: \"" + bad + "\"\n",
+			})
+			if _, err := Load(dir); err == nil {
+				t.Errorf("index %q: want an error, got nil", bad)
+			}
+		})
+	}
+}
